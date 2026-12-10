@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Dependencies{% endblock %}
+{% block breadcrumb %}Dependencies Register{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Task Dependencies</h1>
+    <p class="page-subtitle">Predecessor-to-successor links governing task execution order and blocking checks.</p>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <a href="{{ url_for('dependencies.dependency_graph', project_id=selected_project_id) }}" class="btn btn-secondary">Interactive Graph</a>
+    <a href="{{ url_for('dependencies.add_dependency', project_id=selected_project_id) }}" class="btn btn-primary">+ Add Dependency</a>
+  </div>
+</div>
+
+{% if cycle_alerts %}
+<div class="cycle-banner">
+  <strong>Circular Dependencies Found:</strong>
+  {% for item in cycle_alerts %}
+    <div style="margin-top:4px;"><strong>{{ item.project.name }}:</strong> <span class="mono">{{ item.cycle.description }}</span></div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<form method="GET" action="{{ url_for('dependencies.list_dependencies') }}" class="filter-bar">
+  <select name="project_id" class="form-select" style="max-width:260px;" onchange="this.form.submit()">
+    <option value="">All Projects</option>
+    {% for p in projects %}
+      <option value="{{ p.id }}" {% if selected_project_id == p.id %}selected{% endif %}>{{ p.name }}</option>
+    {% endfor %}
+  </select>
+</form>
+
+<div class="card">
+  {% if dependency_items %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Project</th>
+          <th>Prerequisite (Predecessor)</th>
+          <th>Rule</th>
+          <th>Dependent (Successor)</th>
+          <th>State</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in dependency_items %}
+        {% set d = row.dependency %}
+        <tr>
+          <td><span class="project-code">{{ d.project.code }}</span></td>
+          <td>
+            <a href="{{ url_for('tasks.task_details', task_id=d.predecessor_task_id) }}"><strong>{{ d.predecessor_task.title }}</strong></a>
+            <div class="text-muted" style="font-size:12px;">{{ status_label(d.predecessor_task.status) }}</div>
+          </td>
+          <td>
+            <span class="badge badge-neutral">{{ d.dependency_type }}</span>
+            {% if d.lag_days %}<span class="mono text-muted">+{{ d.lag_days }}d</span>{% endif %}
+          </td>
+          <td>
+            <a href="{{ url_for('tasks.task_details', task_id=d.successor_task_id) }}"><strong>{{ d.successor_task.title }}</strong></a>
+            <div class="text-muted" style="font-size:12px;">{{ status_label(d.successor_task.status) }}</div>
+          </td>
+          <td>
+            {% if row.in_cycle %}
+              <span class="badge badge-critical">In Circular Loop</span>
+            {% elif row.is_blocking %}
+              <span class="badge badge-blocked">Blocking</span>
+            {% else %}
+              <span class="badge badge-completed">Satisfied</span>
+            {% endif %}
+          </td>
+          <td>
+            <div style="display:flex;gap:6px;">
+              <a href="{{ url_for('dependencies.dependency_details', dep_id=d.id) }}" class="btn btn-secondary btn-sm">Inspect</a>
+              <form method="POST" action="{{ url_for('dependencies.delete_dependency', dep_id=d.id) }}" data-confirm="Remove this dependency link?">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <img src="{{ url_for('static', filename='images/empty-state.svg') }}" alt="No dependencies">
+    <h3>No task dependencies mapped yet</h3>
+    <p class="text-muted" style="margin-bottom:14px;">Link prerequisite tasks to downstream deliverables to activate critical path and impact detection.</p>
+    <a href="{{ url_for('dependencies.add_dependency') }}" class="btn btn-primary">+ Link First Dependency</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

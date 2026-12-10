@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}Risk Radar{% endblock %}
+{% block breadcrumb %}Risk Analysis Engine{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Dependency Risk Analysis Radar</h1>
+    <p class="page-subtitle">Automatically detects bottlenecks, circular loops, blocked queues, and critical path threats.</p>
+  </div>
+  {% if selected_project %}
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+    <form method="GET" action="{{ url_for('risks.risk_dashboard') }}">
+      <select name="project_id" class="form-select" onchange="this.form.submit()">
+        {% for p in projects %}
+          <option value="{{ p.id }}" {% if selected_project.id == p.id %}selected{% endif %}>{{ p.code }} — {{ p.name }}</option>
+        {% endfor %}
+      </select>
+    </form>
+    <form method="POST" action="{{ url_for('risks.scan_project_risks', project_id=selected_project.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-primary btn-sm">Run Live Scan</button>
+    </form>
+  </div>
+  {% endif %}
+</div>
+
+{% if selected_project and analysis %}
+  {% if analysis.cycles.has_cycle %}
+  <div class="cycle-banner">
+    <strong>Circular Dependency Alert:</strong>
+    {% for cyc in analysis.cycles.cycles %}
+      <div class="mono" style="margin-top:4px;">{{ cyc.description }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="kpi-grid">
+    <div class="kpi-card accent-pine">
+      <span class="kpi-label">Health Index</span>
+      <span class="kpi-value">{{ analysis.health_score }}<span style="font-size:15px;color:#75726A;">/100</span></span>
+      <span class="kpi-note">Overall level: <strong>{{ analysis.overall_risk_level|upper }}</strong></span>
+    </div>
+    <div class="kpi-card accent-crimson">
+      <span class="kpi-label">Critical / High</span>
+      <span class="kpi-value">{{ analysis.critical_count + analysis.high_count }}</span>
+      <span class="kpi-note">{{ analysis.critical_count }} critical &bull; {{ analysis.high_count }} high</span>
+    </div>
+    <div class="kpi-card accent-terracotta">
+      <span class="kpi-label">Blocked Tasks</span>
+      <span class="kpi-value">{{ analysis.blocked_tasks|length }}</span>
+      <span class="kpi-note"><a href="{{ url_for('risks.blocked_tasks', project_id=selected_project.id) }}">Inspect blockers &rarr;</a></span>
+    </div>
+    <div class="kpi-card accent-ochre">
+      <span class="kpi-label">Bottlenecks</span>
+      <span class="kpi-value">{{ analysis.bottlenecks|length }}</span>
+      <span class="kpi-note">High downstream fan-out tasks</span>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:18px;">
+    <div class="card-header">
+      <h2 class="card-title">Detected Risks ({{ risk_records|length }})</h2>
+      <a href="{{ url_for('reports.risk_report', project_id=selected_project.id) }}" class="btn btn-secondary btn-sm">Audit Report</a>
+    </div>
+    {% if risk_records %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Severity</th>
+            <th>Category</th>
+            <th>Affected Task</th>
+            <th>Finding</th>
+            <th>Impact</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in risk_records %}
+          <tr style="{% if r.is_resolved %}opacity:0.65;{% endif %}">
+            <td><span class="badge badge-{{ r.risk_level }}">{{ r.risk_level|upper }}</span></td>
+            <td>{{ r.risk_type_label }}</td>
+            <td>
+              {% if r.task %}
+                <a href="{{ url_for('tasks.task_details', task_id=r.task_id) }}"><strong>{{ r.task.title }}</strong></a>
+              {% else %}
+                <span class="text-muted">Project-wide</span>
+              {% endif %}
+            </td>
+            <td style="max-width:360px;">{{ r.description }}</td>
+            <td>
+              <span class="risk-score-bar"><span class="risk-score-fill level-{{ r.risk_level }}" style="width:{{ r.impact_score|round|int }}%;"></span></span>
+              <span class="mono">{{ r.impact_score|round|int }}</span>
+            </td>
+            <td>
+              {% if r.is_resolved %}
+                <span class="badge badge-completed">Resolved</span>
+              {% else %}
+                <span class="badge badge-ochre">Active</span>
+              {% endif %}
+            </td>
+            <td>
+              <div style="display:flex;gap:6px;">
+                <a href="{{ url_for('risks.risk_details', risk_id=r.id) }}" class="btn btn-secondary btn-sm">Details</a>
+                <form method="POST" action="{{ url_for('risks.toggle_risk_resolved', risk_id=r.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-ghost btn-sm">{% if r.is_resolved %}Reopen{% else %}Resolve{% endif %}</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="text-muted">No active dependency risks found for {{ selected_project.name }}.</p>
+    {% endif %}
+  </div>
+{% else %}
+  <div class="empty-state">
+    <img src="{{ url_for('static', filename='images/empty-state.svg') }}" alt="No projects">
+    <h3>Create a project to scan for risks</h3>
+    <a href="{{ url_for('projects.add_project') }}" class="btn btn-primary" style="margin-top:10px;">+ Create Project</a>
+  </div>
+{% endif %}
+{% endblock %}

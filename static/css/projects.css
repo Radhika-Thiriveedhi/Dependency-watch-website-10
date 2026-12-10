@@ -1,0 +1,119 @@
+/* Project Portfolio & Schedule Timeline Styling */
+
+.project-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.project-card:hover {
+  border-color: var(--pine-600);
+  box-shadow: var(--shadow-sm);
+}
+
+.project-code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+}
+
+.critical-chain {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.critical-node {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--terracotta-100);
+  border: 1px solid #ecc4b9;
+  color: var(--terracotta-700);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.timeline-shell {
+  overflow-x: auto;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+}
+
+.timeline-row {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  border-bottom: 1px solid var(--border-subtle);
+  align-items: center;
+  min-height: 48px;
+}
+
+.timeline-label {
+  padding: 10px 14px;
+  border-right: 1px solid var(--border-subtle);
+  font-size: 13px;
+}
+
+.timeline-track {
+  position: relative;
+  height: 36px;
+  margin: 0 12px;
+  background-image: repeating-linear-gradient(
+    to right,
+    transparent,
+    transparent 38px,
+    #f1eee6 39px,
+    #f1eee6 40px
+  );
+}
+
+.timeline-bar {
+  position: absolute;
+  top: 7px;
+  height: 22px;
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.timeline-bar.is-critical {
+  background: var(--terracotta-600);
+}
+
+.timeline-bar.is-normal {
+  background: var(--pine-600);
+}
+
+.timeline-bar.is-completed {
+  background: #4e6e5d;
+}
+
+.timeline-delay-tail {
+  position: absolute;
+  top: 9px;
+  height: 18px;
+  border-radius: 0 4px 4px 0;
+  background: repeating-linear-gradient(
+    45deg,
+    var(--crimson-600),
+    var(--crimson-600) 5px,
+    #c64d4e 5px,
+    #c64d4e 10px
+  );
+  opacity: 0.9;
+}

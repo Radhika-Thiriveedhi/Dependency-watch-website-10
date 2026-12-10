@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Schedule Timeline — {{ project.name }}{% endblock %}
+{% block breadcrumb %}Projects / {{ project.name }} / Schedule Timeline{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{{ project.name }} — Schedule Timeline</h1>
+    <p class="page-subtitle">
+      Planned deadline: <strong>{{ format_date_human(project.deadline) }}</strong> &bull;
+      Forecast completion: <strong>{{ schedule.forecast_completion_date or '—' }}</strong>
+      {% if schedule.deadline_slip_days > 0 %}
+        &bull; <span class="badge badge-critical">+{{ schedule.deadline_slip_days }}d slip</span>
+      {% else %}
+        &bull; <span class="badge badge-low">On schedule</span>
+      {% endif %}
+    </p>
+  </div>
+  <div style="display:flex;gap:8px;">
+    <a href="{{ url_for('dependencies.dependency_graph', project_id=project.id) }}" class="btn btn-secondary btn-sm">Dependency Graph</a>
+    <a href="{{ url_for('projects.project_details', project_id=project.id) }}" class="btn btn-primary btn-sm">Back to Project</a>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:18px;">
+  <div class="card-header">
+    <h2 class="card-title">Task Gantt &amp; Delay Projection</h2>
+    <div class="graph-legend">
+      <span><span class="legend-dot" style="background:#1F5E43;"></span>Standard Task</span>
+      <span><span class="legend-dot" style="background:#B84A2E;"></span>Critical Path</span>
+      <span><span class="legend-dot" style="background:#9E2A2B;"></span>Projected Delay Tail</span>
+      <span><span class="legend-dot" style="background:#4E6E5D;"></span>Completed</span>
+    </div>
+  </div>
+  <div id="project-timeline-mount" data-project-id="{{ project.id }}">
+    <p class="text-muted">Loading project timeline...</p>
+  </div>
+</div>
+
+{% if schedule.conflicts %}
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Schedule Conflicts Detected ({{ schedule.conflict_count }})</h2>
+  </div>
+  <div class="stack-md">
+    {% for c in schedule.conflicts %}
+    <div class="risk-feed-item">
+      <div class="risk-feed-top">
+        <span class="badge badge-{{ c.severity }}">{{ c.severity|upper }} &bull; {{ c.type.replace('_', ' ')|title }}</span>
+      </div>
+      <div style="font-size:14px;">{{ c.description }}</div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/timeline.js') }}"></script>
+{% endblock %}

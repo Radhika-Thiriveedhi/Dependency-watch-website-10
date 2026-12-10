@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}Delay Impact Simulator{% endblock %}
+{% block breadcrumb %}Risks / Delay Impact Analysis{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Delay Impact Simulator</h1>
+    <p class="page-subtitle">Test how a delay on any task ripples across downstream deliverables, milestones, and project completion.</p>
+  </div>
+  <form method="GET" action="{{ url_for('risks.impact_analysis') }}">
+    <select name="project_id" class="form-select" onchange="this.form.submit()">
+      {% for p in projects %}
+        <option value="{{ p.id }}" {% if selected_project_id == p.id %}selected{% endif %}>{{ p.code }} — {{ p.name }}</option>
+      {% endfor %}
+    </select>
+  </form>
+</div>
+
+{% if project_tasks %}
+<div class="impact-controls">
+  <div class="form-group" style="min-width:260px;">
+    <label class="form-label" for="impact-task-select">Source Task Experiencing Delay</label>
+    <select id="impact-task-select" class="form-select">
+      {% for t in project_tasks %}
+        <option value="{{ t.id }}" {% if target_task and target_task.id == t.id %}selected{% endif %}>{{ t.task_code }} — {{ t.title }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label class="form-label" for="impact-delay-slider">Simulated Slip: <strong id="impact-delay-value">{{ delay_days }} days</strong></label>
+    <input id="impact-delay-slider" type="range" min="1" max="21" value="{{ delay_days }}" class="range-slider">
+  </div>
+</div>
+
+<div id="impact-live-results">
+  {% if impact %}
+  <div class="kpi-grid">
+    <div class="kpi-card accent-terracotta">
+      <span class="kpi-label">Simulated Slip</span>
+      <span class="kpi-value">+{{ impact.delay_days }}d</span>
+      <span class="kpi-note">On {{ impact.source_task_title }}</span>
+    </div>
+    <div class="kpi-card accent-ochre">
+      <span class="kpi-label">Downstream Affected</span>
+      <span class="kpi-value">{{ impact.downstream_affected_count }}</span>
+      <span class="kpi-note">{{ impact.downstream_reachable_count }} total reachable task(s)</span>
+    </div>
+    <div class="kpi-card accent-crimson">
+      <span class="kpi-label">Milestones Threatened</span>
+      <span class="kpi-value">{{ impact.affected_milestones_count }}</span>
+      <span class="kpi-note">Delivery checkpoints exposed</span>
+    </div>
+    <div class="kpi-card accent-pine">
+      <span class="kpi-label">Project Deadline Slip</span>
+      <span class="kpi-value">{% if impact.project_deadline_impact_days > 0 %}+{{ impact.project_deadline_impact_days }}d{% else %}0d{% endif %}</span>
+      <span class="kpi-note">Projected end: {{ impact.max_projected_end_date or '—' }}</span>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-top:18px;">
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">Downstream Ripple Chain</h3>
+        <span class="badge badge-{{ impact.severity }}">{{ impact.severity }} impact</span>
+      </div>
+      {% if impact.downstream_tasks %}
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Task</th>
+                <th>Link</th>
+                <th>Planned Due</th>
+                <th>Projected Due</th>
+                <th>Impact</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for d in impact.downstream_tasks %}
+              <tr>
+                <td><span class="mono">{{ d.code }}</span></td>
+                <td><a href="{{ url_for('tasks.task_details', task_id=d.task_id) }}">{{ d.title }}</a></td>
+                <td>{{ 'Direct' if d.is_direct else 'Hop ' ~ d.hop_distance }}</td>
+                <td>{{ d.original_due_date or '—' }}</td>
+                <td><strong>{{ d.projected_due_date or '—' }}</strong></td>
+                <td>
+                  {% if d.buffer_absorbed %}
+                    <span class="badge badge-low">Absorbed by buffer</span>
+                  {% else %}
+                    <span class="badge badge-critical">+{{ d.slip_days }}d slip</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="text-muted">No downstream tasks depend on this task.</p>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">Affected Project Milestones</h3>
+      </div>
+      <div class="stack-md">
+        {% for m in impact.affected_milestones %}
+        <div class="risk-feed-item">
+          <div class="risk-feed-top">
+            <strong>{{ m.title }}</strong>
+            <span class="badge badge-critical">+{{ m.breach_days }}d breach</span>
+          </div>
+          <div class="text-muted" style="font-size:13px;">Target: {{ m.target_date or '—' }} &mdash; {{ m.reason }}</div>
+        </div>
+        {% else %}
+        <p class="text-muted">No milestone dates are breached by this delay.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% else %}
+  <div class="empty-state">
+    <img src="{{ url_for('static', filename='images/empty-state.svg') }}" alt="No tasks">
+    <h3>Add tasks and dependencies to run impact simulations</h3>
+    <a href="{{ url_for('tasks.add_task') }}" class="btn btn-primary" style="margin-top:10px;">+ Add Task</a>
+  </div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/risk_analysis.js') }}"></script>
+{% endblock %}

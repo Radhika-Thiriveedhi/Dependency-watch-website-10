@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Add Task{% endblock %}
+{% block breadcrumb %}Tasks / Add Task{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Add Task</h1>
+    <p class="page-subtitle">Define deliverable duration, target window, owner, and priority.</p>
+  </div>
+  <a href="{{ url_for('tasks.list_tasks') }}" class="btn btn-secondary">Cancel</a>
+</div>
+
+<div class="card" style="max-width:780px;">
+  <form method="POST" action="{{ url_for('tasks.add_task') }}" class="form-grid">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="form-group">
+      <label class="form-label" for="task-proj">Project</label>
+      <select id="task-proj" name="project_id" class="form-select" required>
+        {% for p in projects %}
+          <option value="{{ p.id }}" {% if selected_project_id == p.id %}selected{% endif %}>{{ p.code }} — {{ p.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="task-assignee">Assignee</label>
+      <select id="task-assignee" name="assignee_id" class="form-select">
+        <option value="">Unassigned</option>
+        {% for u in users %}
+          <option value="{{ u.id }}" {% if form_data.get('assignee_id')|string == u.id|string %}selected{% endif %}>{{ u.name }} ({{ u.job_title }})</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group full">
+      <label class="form-label" for="task-title">Task Title</label>
+      <input id="task-title" name="title" type="text" class="form-control" required value="{{ form_data.get('title', '') }}" placeholder="e.g., Backend authentication API">
+    </div>
+
+    <div class="form-group full">
+      <label class="form-label" for="task-desc">Deliverable Details</label>
+      <textarea id="task-desc" name="description" rows="3" class="form-textarea" placeholder="Acceptance criteria and handoff notes...">{{ form_data.get('description', '') }}</textarea>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="task-start">Start Date</label>
+      <input id="task-start" name="start_date" type="date" class="form-control" required value="{{ form_data.get('start_date', '') }}">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="task-due">Due Date</label>
+      <input id="task-due" name="due_date" type="date" class="form-control" required value="{{ form_data.get('due_date', '') }}">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="task-dur">Estimated Duration (Days)</label>
+      <input id="task-dur" name="duration" type="number" min="1" max="365" class="form-control" required value="{{ form_data.get('duration', 3) }}">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="task-delay">Estimated Slip / Delay (Days)</label>
+      <input id="task-delay" name="estimated_delay_days" type="number" min="0" max="120" class="form-control" value="{{ form_data.get('estimated_delay_days', 0) }}">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="task-status">Status</label>
+      <select id="task-status" name="status" class="form-select">
+        {% for s in statuses %}
+          <option value="{{ s }}" {% if form_data.get('status') == s %}selected{% endif %}>{{ status_label(s) }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="task-prio">Priority</label>
+      <select id="task-prio" name="priority" class="form-select">
+        {% for pr in priorities %}
+          <option value="{{ pr }}" {% if form_data.get('priority') == pr %}selected{% endif %}>{{ priority_label(pr) }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group full" style="flex-direction:row;justify-content:flex-end;gap:10px;margin-top:6px;">
+      <a href="{{ url_for('tasks.list_tasks') }}" class="btn btn-secondary">Back</a>
+      <button type="submit" class="btn btn-primary">Save Task</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

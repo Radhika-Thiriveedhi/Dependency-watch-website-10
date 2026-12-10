@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Dependency Graph — {{ project.name }}{% endblock %}
+{% block breadcrumb %}Dependencies / Network Graph{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{{ project.name }} — Dependency Network</h1>
+    <p class="page-subtitle">Click any task node to highlight its downstream blast radius. Drag background to pan.</p>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+    <form method="GET" action="{{ url_for('dependencies.dependency_graph') }}">
+      <select name="project_id" class="form-select" onchange="this.form.submit()">
+        {% for p in projects %}
+          <option value="{{ p.id }}" {% if p.id == project.id %}selected{% endif %}>{{ p.code }} — {{ p.name }}</option>
+        {% endfor %}
+      </select>
+    </form>
+    <a href="{{ url_for('dependencies.add_dependency', project_id=project.id) }}" class="btn btn-primary btn-sm">+ Link Tasks</a>
+  </div>
+</div>
+
+{% if analysis.cycles.has_cycle %}
+<div class="cycle-banner">
+  <strong>Circular Dependency Detected:</strong>
+  {% for cyc in analysis.cycles.cycles %}
+    <div class="mono" style="margin-top:4px;">{{ cyc.description }}</div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="graph-layout">
+  <div class="graph-stage">
+    <div class="graph-toolbar">
+      <div class="graph-legend">
+        <span><span class="legend-dot" style="background:#1F5E43;"></span>Completed</span>
+        <span><span class="legend-dot" style="background:#B56C0D;"></span>In Progress</span>
+        <span><span class="legend-dot" style="background:#B84A2E;"></span>Blocked / Critical Path</span>
+        <span><span class="legend-dot" style="background:#9E2A2B;"></span>Circular Loop</span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <label style="font-size:12px;display:flex;align-items:center;gap:5px;">
+          <input type="checkbox" id="toggle-critical-only"> Critical &amp; Cycle Only
+        </label>
+        <button type="button" id="graph-zoom-in" class="btn btn-secondary btn-sm">+</button>
+        <button type="button" id="graph-zoom-out" class="btn btn-secondary btn-sm">-</button>
+        <button type="button" id="graph-reset-view" class="btn btn-ghost btn-sm">Reset</button>
+      </div>
+    </div>
+    <svg id="dependency-svg" data-project-id="{{ project.id }}" xmlns="http://www.w3.org/2000/svg"></svg>
+  </div>
+
+  <aside class="graph-inspector" id="graph-node-inspector">
+    <h3 style="margin-bottom:8px;">Node Inspector</h3>
+    <p class="text-muted" style="font-size:13px;margin-bottom:14px;">
+      Select any task box on the network graph to inspect its risk score, blocker state, and downstream cascade.
+    </p>
+    <div style="border-top:1px solid #E2DDD2;padding-top:12px;font-size:13px;">
+      <div><strong>Tasks:</strong> {{ graph_data.nodes|length }}</div>
+      <div><strong>Dependencies:</strong> {{ graph_data.edges|length }}</div>
+      <div><strong>Critical Path Length:</strong> {{ analysis.critical_path.project_duration_days }}d</div>
+      <div><strong>Project Health:</strong> {{ analysis.health_score }}/100</div>
+    </div>
+  </aside>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/dependency_graph.js') }}"></script>
+{% endblock %}

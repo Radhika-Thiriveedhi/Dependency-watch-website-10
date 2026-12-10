@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Risk #{{ risk.id }}{% endblock %}
+{% block breadcrumb %}Risks / Finding #{{ risk.id }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+      <span class="badge badge-{{ risk.risk_level }}">{{ risk.risk_level|upper }}</span>
+      <span class="badge badge-neutral">{{ risk.risk_type_label }}</span>
+      <span class="mono">Impact {{ risk.impact_score|round|int }}/100</span>
+    </div>
+    <h1 class="page-title">{{ risk.risk_type_label }} Finding</h1>
+    <p class="page-subtitle">Project: <a href="{{ url_for('projects.project_details', project_id=risk.project_id) }}">{{ risk.project.name }}</a></p>
+  </div>
+  <div style="display:flex;gap:8px;">
+    <form method="POST" action="{{ url_for('risks.toggle_risk_resolved', risk_id=risk.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-primary btn-sm">{% if risk.is_resolved %}Reopen Risk{% else %}Mark Resolved{% endif %}</button>
+    </form>
+    <a href="{{ url_for('risks.risk_dashboard', project_id=risk.project_id) }}" class="btn btn-secondary btn-sm">Back to Risk Radar</a>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h3 class="card-title" style="margin-bottom:10px;">Risk Summary</h3>
+    <p style="font-size:15px;margin-bottom:16px;">{{ risk.description }}</p>
+    <div style="padding:14px;border-radius:8px;background:#EFECE4;border:1px solid #E2DDD2;">
+      <strong style="font-size:13px;display:block;margin-bottom:4px;">Recommended Mitigation</strong>
+      <span style="font-size:14px;color:#4C4F49;">{{ risk.mitigation_hint or 'Review upstream prerequisites and balance assignee capacity.' }}</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 class="card-title" style="margin-bottom:10px;">Downstream Blast Radius</h3>
+    {% if impact %}
+      <p style="font-size:14px;margin-bottom:12px;">
+        Task <a href="{{ url_for('tasks.task_details', task_id=impact.source_task_id) }}"><strong>{{ impact.source_task_title }}</strong></a>
+        feeds <strong>{{ impact.downstream_reachable_count }}</strong> downstream task(s).
+      </p>
+      <a href="{{ url_for('risks.impact_analysis', task_id=impact.source_task_id) }}" class="btn btn-terracotta btn-sm">Launch Delay Simulator</a>
+    {% else %}
+      <p class="text-muted">This is a project-wide dependency finding. Open the Dependency Graph to inspect links.</p>
+      <a href="{{ url_for('dependencies.dependency_graph', project_id=risk.project_id) }}" class="btn btn-secondary btn-sm" style="margin-top:10px;">Open Graph</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

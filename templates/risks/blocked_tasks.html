@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Blocked Tasks{% endblock %}
+{% block breadcrumb %}Risks / Blocked Tasks{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Blocked Tasks &amp; Unblock Path</h1>
+    <p class="page-subtitle">Tasks waiting on unfinished upstream dependencies, ranked by downstream exposure.</p>
+  </div>
+  <form method="GET" action="{{ url_for('risks.blocked_tasks') }}">
+    <select name="project_id" class="form-select" onchange="this.form.submit()">
+      <option value="">All Projects</option>
+      {% for p in projects %}
+        <option value="{{ p.id }}" {% if selected_project_id == p.id %}selected{% endif %}>{{ p.name }}</option>
+      {% endfor %}
+    </select>
+  </form>
+</div>
+
+<div class="card">
+  {% if blocked_entries %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Project</th>
+          <th>Blocked Task</th>
+          <th>Blocking Upstream Prerequisites</th>
+          <th>Downstream Waiting</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for entry in blocked_entries %}
+        <tr>
+          <td><span class="project-code">{{ entry.project.code }}</span></td>
+          <td>
+            <a href="{{ url_for('tasks.task_details', task_id=entry.task.id) }}"><strong>{{ entry.task.title }}</strong></a>
+            <div class="text-muted" style="font-size:12px;">Due {{ format_date_human(entry.task.due_date) }}</div>
+          </td>
+          <td>
+            {% for b in entry.blocking_predecessors %}
+              <div style="margin-bottom:4px;">
+                <a href="{{ url_for('tasks.task_details', task_id=b.task.id) }}">{{ b.task.title }}</a>
+                <span class="badge badge-{{ b.task.status }}">{{ status_label(b.task.status) }}</span>
+              </div>
+            {% else %}
+              <span class="text-muted">Manually flagged blocked</span>
+            {% endfor %}
+          </td>
+          <td><span class="badge badge-ochre">{{ entry.downstream_count }} downstream</span></td>
+          <td><a href="{{ url_for('tasks.task_details', task_id=entry.task.id) }}" class="btn btn-secondary btn-sm">Inspect</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <img src="{{ url_for('static', filename='images/empty-state.svg') }}" alt="No blocked tasks">
+    <h3>Zero blocked tasks right now</h3>
+    <p class="text-muted">All active downstream deliverables have their prerequisites satisfied.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

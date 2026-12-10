@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Milestones{% endblock %}
+{% block breadcrumb %}Delivery Milestones{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Project Milestones</h1>
+    <p class="page-subtitle">Track release gates and see automatically when upstream task slips threaten target dates.</p>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center;">
+    <form method="GET" action="{{ url_for('milestones.list_milestones') }}">
+      <select name="project_id" class="form-select" onchange="this.form.submit()">
+        <option value="">All Projects</option>
+        {% for p in projects %}
+          <option value="{{ p.id }}" {% if selected_project_id == p.id %}selected{% endif %}>{{ p.name }}</option>
+        {% endfor %}
+      </select>
+    </form>
+    <a href="{{ url_for('milestones.add_milestone', project_id=selected_project_id) }}" class="btn btn-primary">+ Add Milestone</a>
+  </div>
+</div>
+
+<div class="card">
+  {% if milestones %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Project</th>
+          <th>Milestone</th>
+          <th>Target Date</th>
+          <th>Linked Deliverable</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ms in milestones %}
+        <tr>
+          <td><span class="project-code">{{ ms.project.code }}</span></td>
+          <td>
+            <strong>{{ ms.title }}</strong>
+            <div class="text-muted" style="font-size:12px;">{{ ms.description }}</div>
+          </td>
+          <td>{{ format_date_human(ms.target_date) }}</td>
+          <td>
+            {% if ms.linked_task %}
+              <a href="{{ url_for('tasks.task_details', task_id=ms.linked_task_id) }}">{{ ms.linked_task.title }}</a>
+            {% else %}
+              <span class="text-muted">Project-level date</span>
+            {% endif %}
+          </td>
+          <td><span class="badge badge-{{ ms.status }}">{{ status_label(ms.status) }}</span></td>
+          <td>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <form method="POST" action="{{ url_for('milestones.update_milestone_status', milestone_id=ms.id) }}" style="display:flex;gap:6px;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <select name="status" class="status-select-inline" onchange="this.form.submit()">
+                  {% for s in statuses %}
+                    <option value="{{ s }}" {% if ms.status == s %}selected{% endif %}>{{ status_label(s) }}</option>
+                  {% endfor %}
+                </select>
+              </form>
+              <form method="POST" action="{{ url_for('milestones.delete_milestone', milestone_id=ms.id) }}" data-confirm="Delete this milestone?">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-ghost btn-sm">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <img src="{{ url_for('static', filename='images/empty-state.svg') }}" alt="No milestones">
+    <h3>No milestones scheduled</h3>
+    <a href="{{ url_for('milestones.add_milestone') }}" class="btn btn-primary" style="margin-top:10px;">+ Add Milestone</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

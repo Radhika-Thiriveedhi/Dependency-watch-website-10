@@ -1,0 +1,75 @@
+/* Risk Radar, Impact Simulator, and Report Styling */
+
+.impact-controls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 16px;
+  background: var(--bg-subtle);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  margin-bottom: 18px;
+}
+
+.range-slider {
+  accent-color: var(--terracotta-600);
+  width: 220px;
+  cursor: pointer;
+}
+
+.risk-score-bar {
+  width: 72px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  overflow: hidden;
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 6px;
+}
+
+.risk-score-fill {
+  height: 100%;
+  border-radius: 999px;
+}
+
+.risk-score-fill.level-critical {
+  background: var(--crimson-600);
+}
+
+.risk-score-fill.level-high {
+  background: var(--terracotta-600);
+}
+
+.risk-score-fill.level-medium {
+  background: var(--ochre-600);
+}
+
+.risk-score-fill.level-low {
+  background: var(--pine-600);
+}
+
+.bottleneck-card {
+  border-left: 4px solid var(--ochre-600);
+  padding: 14px;
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border-subtle);
+  border-right: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+}
+
+@media print {
+  .sidebar,
+  .topbar,
+  .no-print {
+    display: none !important;
+  }
+  .page-content {
+    padding: 0;
+  }
+  body {
+    background: #ffffff;
+  }
+}

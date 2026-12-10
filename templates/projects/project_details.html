@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+{% block title %}{{ project.name }}{% endblock %}
+{% block breadcrumb %}Projects / {{ project.name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+      <span class="project-code">{{ project.code }}</span>
+      <span class="badge badge-{{ project.status }}">{{ status_label(project.status) }}</span>
+      <span class="badge badge-{{ analysis.overall_risk_level }}">Health {{ analysis.health_score }}/100</span>
+    </div>
+    <h1 class="page-title">{{ project.name }}</h1>
+    <p class="page-subtitle">{{ project.description or 'No project summary recorded.' }}</p>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <a href="{{ url_for('tasks.add_task', project_id=project.id) }}" class="btn btn-primary btn-sm">+ Task</a>
+    <a href="{{ url_for('dependencies.add_dependency', project_id=project.id) }}" class="btn btn-secondary btn-sm">+ Dependency</a>
+    <a href="{{ url_for('dependencies.dependency_graph', project_id=project.id) }}" class="btn btn-secondary btn-sm">Graph</a>
+    <a href="{{ url_for('projects.project_timeline', project_id=project.id) }}" class="btn btn-secondary btn-sm">Timeline</a>
+    <a href="{{ url_for('reports.export_report', project_id=project.id) }}" class="btn btn-secondary btn-sm">Exports</a>
+    <a href="{{ url_for('projects.edit_project', project_id=project.id) }}" class="btn btn-ghost btn-sm">Edit</a>
+  </div>
+</div>
+
+{% if analysis.cycles.has_cycle %}
+<div class="cycle-banner">
+  <strong>Circular Dependency Detected:</strong>
+  {% for cyc in analysis.cycles.cycles %}
+    <div class="mono" style="margin-top:4px;">{{ cyc.description }}</div>
+  {% endfor %}
+  <div style="margin-top:8px;">
+    <a href="{{ url_for('dependencies.list_dependencies', project_id=project.id) }}" class="btn btn-danger btn-sm">Inspect &amp; Break Loop</a>
+  </div>
+</div>
+{% endif %}
+
+<div class="kpi-grid">
+  <div class="kpi-card accent-pine">
+    <span class="kpi-label">Planned Window</span>
+    <span class="kpi-value" style="font-size:20px;">{{ format_date_human(project.start_date) }} &rarr; {{ format_date_human(project.deadline) }}</span>
+    <span class="kpi-note">{{ project.completion_rate }}% tasks completed ({{ tasks|length }} total)</span>
+  </div>
+  <div class="kpi-card accent-terracotta">
+    <span class="kpi-label">Forecast Completion</span>
+    <span class="kpi-value" style="font-size:20px;">{{ analysis.schedule.forecast_completion_date or '—' }}</span>
+    <span class="kpi-note">
+      {% if analysis.schedule.deadline_slip_days > 0 %}
+        <span class="text-crimson">+{{ analysis.schedule.deadline_slip_days }}d past deadline</span>
+      {% else %}
+        Within planned deadline
+      {% endif %}
+    </span>
+  </div>
+  <div class="kpi-card accent-ochre">
+    <span class="kpi-label">Critical Path</span>
+    <span class="kpi-value">{{ analysis.critical_path.project_duration_days }}d</span>
+    <span class="kpi-note">{{ analysis.critical_path.critical_task_ids|length }} zero-slack task(s)</span>
+  </div>
+  <div class="kpi-card accent-crimson">
+    <span class="kpi-label">Active Risks</span>
+    <span class="kpi-value">{{ analysis.risk_count }}</span>
+    <span class="kpi-note">{{ analysis.blocked_tasks|length }} blocked &bull; {{ analysis.bottlenecks|length }} bottlenecks</span>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:18px;">
+  <div class="card-header">
+    <h2 class="card-title">Critical Path Sequence</h2>
+    <a href="{{ url_for('risks.risk_dashboard', project_id=project.id) }}" class="btn btn-ghost btn-sm">Full Risk Radar &rarr;</a>
+  </div>
+  {% if analysis.critical_path.critical_path %}
+    <div class="critical-chain">
+      {% for cp in analysis.critical_path.critical_path %}
+        <a href="{{ url_for('tasks.task_details', task_id=cp.task_id) }}" class="critical-node">
+          <span>{{ cp.title }}</span>
+          <span class="mono">({{ cp.duration }}d)</span>
+        </a>
+        {% if not loop.last %}<span class="text-muted">&rarr;</span>{% endif %}
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="text-muted">Add tasks and dependencies (without cycles) to compute the critical path.</p>
+  {% endif %}
+</div>
+
+<div class="card" style="margin-bottom:18px;">
+  <div class="card-header">
+    <h2 class="card-title">Project Tasks &amp; Risk Exposure</h2>
+    <div style="display:flex;gap:8px;">
+      <a href="{{ url_for('tasks.task_board', project_id=project.id) }}" class="btn btn-secondary btn-sm">Board View</a>
+      <a href="{{ url_for('tasks.add_task', project_id=project.id) }}" class="btn btn-primary btn-sm">+ Add Task</a>
+    </div>
+  </div>
+  {% if tasks %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Task</th>
+          <th>Status</th>
+          <th>Priority</th>
+          <th>Due Date</th>
+          <th>Float</th>
+          <th>Risk</th>
+          <th>Impact</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in tasks %}
+        {% set metric = analysis.critical_path.task_metrics.get(t.id, {}) %}
+        {% set trisk = analysis.task_risk_map.get(t.id, {'score': 0, 'level': 'low'}) %}
+        <tr>
+          <td><span class="mono">{{ t.task_code }}</span></td>
+          <td>
+            <a href="{{ url_for('tasks.task_details', task_id=t.id) }}"><strong>{{ t.title }}</strong></a>
+            <div class="text-muted" style="font-size:12px;">{{ t.assignee.name if t.assignee else 'Unassigned' }} &bull; {{ t.duration }}d</div>
+          </td>
+          <td>
+            <select class="status-select-inline js-task-status-select" data-task-id="{{ t.id }}" data-reload-on-change="true">
+              {% for s in ['waiting', 'in_progress', 'blocked', 'completed'] %}
+                <option value="{{ s }}" {% if t.status == s %}selected{% endif %}>{{ status_label(s) }}</option>
+              {% endfor %}
+            </select>
+          </td>
+          <td><span class="badge badge-{% if t.priority == 'critical' %}critical{% elif t.priority == 'high' %}high{% elif t.priority == 'medium' %}medium{% else %}neutral{% endif %}">{{ priority_label(t.priority) }}</span></td>
+          <td>
+            {{ format_date_human(t.due_date) }}
+            <div class="text-muted" style="font-size:12px;">{{ format_relative_due(t.due_date, t.status) }}</div>
+          </td>
+          <td>
+            {% if metric.get('is_critical') %}
+              <span class="badge badge-terracotta">0d (CP)</span>
+            {% else %}
+              <span class="mono">{{ metric.get('total_float', '—') }}d</span>
+            {% endif %}
+          </td>
+          <td><span class="badge badge-{{ trisk.level }}">{{ trisk.score|round|int }}/100</span></td>
+          <td><a href="{{ url_for('risks.impact_analysis', task_id=t.id) }}" class="btn btn-ghost btn-sm">Simulate</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="text-muted">No tasks added yet. <a href="{{ url_for('tasks.add_task', project_id=project.id) }}">Create the first task</a>.</p>
+  {% endif %}
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Milestones ({{ milestones|length }})</h2>
+      <a href="{{ url_for('milestones.add_milestone', project_id=project.id) }}" class="btn btn-secondary btn-sm">+ Milestone</a>
+    </div>
+    {% if milestones %}
+      <div class="stack-md">
+        {% for ms in milestones %}
+        <div class="risk-feed-item">
+          <div class="risk-feed-top">
+            <strong>{{ ms.title }}</strong>
+            <span class="badge badge-{{ ms.status }}">{{ status_label(ms.status) }}</span>
+          </div>
+          <div class="text-muted" style="font-size:12px;">
+            Target: {{ format_date_human(ms.target_date) }}
+            {% if ms.linked_task %} &bull; Linked to: {{ ms.linked_task.title }}{% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="text-muted">No milestones defined for this project.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Detected Risks ({{ analysis.risk_count }})</h2>
+      <form method="POST" action="{{ url_for('risks.scan_project_risks', project_id=project.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-secondary btn-sm">Re-scan Engine</button>
+      </form>
+    </div>
+    {% if analysis.risks %}
+      <div class="stack-md">
+        {% for r in analysis.risks[:5] %}
+        <div class="risk-feed-item">
+          <div class="risk-feed-top">
+            <span class="badge badge-{{ r.risk_level }}">{{ r.risk_level|upper }} &bull; {{ r.risk_type.replace('_', ' ')|title }}</span>
+            <span class="mono" style="font-size:12px;">{{ r.impact_score|round|int }}/100</span>
+          </div>
+          <div style="font-size:13px;">{{ r.description }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="text-muted">No dependency or schedule risks flagged.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/task.js') }}"></script>
+{% endblock %}

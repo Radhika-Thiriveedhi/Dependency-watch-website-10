@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}Command Radar{% endblock %}
+{% block breadcrumb %}Command Radar &bull; Dependency &amp; Risk Summary{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Dependency Command Radar</h1>
+    <p class="page-subtitle">Live bottleneck detection, blocked workflows, circular loop warnings, and schedule forecasts.</p>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;">
+    <a href="{{ url_for('risks.impact_analysis') }}" class="btn btn-secondary">Simulate Delay Impact</a>
+    <a href="{{ url_for('dependencies.dependency_graph') }}" class="btn btn-primary">Open Dependency Graph</a>
+  </div>
+</div>
+
+{% if all_cycles %}
+<div class="cycle-banner">
+  <strong>Circular Dependency Alert ({{ all_cycles|length }}):</strong>
+  {% for item in all_cycles %}
+    <div style="margin-top:4px;font-size:14px;">
+      <a href="{{ url_for('dependencies.dependency_graph', project_id=item.project.id) }}" style="color:#872021;font-weight:700;">{{ item.project.name }}</a>:
+      <span class="mono">{{ item.description }}</span>
+    </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="kpi-grid">
+  <div class="kpi-card accent-pine">
+    <span class="kpi-label">Portfolio Health</span>
+    <span class="kpi-value">{{ avg_health }}<span style="font-size:16px;color:#75726A;">/100</span></span>
+    <span class="kpi-note">{{ projects|length }} active project(s) &bull; {{ total_tasks }} tasks</span>
+  </div>
+  <div class="kpi-card accent-crimson">
+    <span class="kpi-label">Critical &amp; High Risks</span>
+    <span class="kpi-value">{{ all_risks|selectattr('risk_level', 'in', ['critical', 'high'])|list|length }}</span>
+    <span class="kpi-note">{{ all_cycles|length }} circular loop(s) detected</span>
+  </div>
+  <div class="kpi-card accent-terracotta">
+    <span class="kpi-label">Blocked Tasks</span>
+    <span class="kpi-value">{{ all_blocked|length }}</span>
+    <span class="kpi-note">Waiting on unfinished prerequisites</span>
+  </div>
+  <div class="kpi-card accent-ochre">
+    <span class="kpi-label">Bottleneck Hubs</span>
+    <span class="kpi-value">{{ all_bottlenecks|length }}</span>
+    <span class="kpi-note">{{ total_deps }} dependency links mapped</span>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Top Active Risks</h2>
+      <a href="{{ url_for('risks.risk_dashboard') }}" class="btn btn-ghost btn-sm">Open Risk Radar &rarr;</a>
+    </div>
+    {% if all_risks %}
+      <div class="stack-md">
+        {% for r in all_risks[:5] %}
+        <div class="risk-feed-item">
+          <div class="risk-feed-top">
+            <span class="badge badge-{{ r.risk_level }}">{{ r.risk_level|upper }} &bull; {{ r.risk_type.replace('_', ' ')|title }}</span>
+            <span class="mono" style="font-size:12px;">Impact {{ r.impact_score|round|int }}/100</span>
+          </div>
+          <div style="font-size:14px;">{{ r.description }}</div>
+          <div class="text-muted" style="font-size:12px;">
+            Project: <a href="{{ url_for('projects.project_details', project_id=r.project.id) }}">{{ r.project.name }}</a>
+            {% if r.task_id %}&bull; <a href="{{ url_for('risks.impact_analysis', task_id=r.task_id) }}">Simulate Delay</a>{% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="text-muted">All tracked dependency graphs are currently clear of critical risks.</p>
+    {% endif %}
+  </div>
+
+  <div class="stack-md">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Bottleneck Watchlist</h2>
+        <a href="{{ url_for('risks.blocked_tasks') }}" class="btn btn-ghost btn-sm">Blocked Tasks &rarr;</a>
+      </div>
+      {% if all_bottlenecks %}
+        <div class="stack-md">
+          {% for b in all_bottlenecks[:4] %}
+          <div class="bottleneck-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <a href="{{ url_for('tasks.task_details', task_id=b.task.id) }}"><strong>{{ b.task.title }}</strong></a>
+              <span class="badge badge-ochre">{{ b.transitive_dependents }} downstream</span>
+            </div>
+            <div class="text-muted" style="font-size:12px;margin-top:4px;">
+              {{ b.project.code }} &bull; Status: {{ status_label(b.task.status) }} &bull; {{ b.direct_dependents }} direct dependents
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="text-muted">No high fan-out bottlenecks detected.</p>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Projects Health Snapshot</h2>
+        <a href="{{ url_for('projects.list_projects') }}" class="btn btn-ghost btn-sm">All Projects &rarr;</a>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Project</th>
+              <th>Deadline</th>
+              <th>Health</th>
+              <th>Slip</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for card in project_cards %}
+            <tr>
+              <td><a href="{{ url_for('projects.project_details', project_id=card.project.id) }}"><strong>{{ card.project.name }}</strong></a></td>
+              <td>{{ format_date_human(card.project.deadline) }}</td>
+              <td><span class="badge badge-{{ card.analysis.overall_risk_level }}">{{ card.analysis.health_score }}/100</span></td>
+              <td>
+                {% if card.analysis.schedule.deadline_slip_days > 0 %}
+                  <span class="text-crimson" style="font-weight:700;">+{{ card.analysis.schedule.deadline_slip_days }}d</span>
+                {% else %}
+                  <span class="text-pine">On Track</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="text-muted">No projects yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Workflow Board{% endblock %}
+{% block breadcrumb %}Tasks / Workflow Board{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Dependency Workflow Board</h1>
+    <p class="page-subtitle">Switching an upstream task to Completed automatically unblocks waiting downstream tasks.</p>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center;">
+    <form method="GET" action="{{ url_for('tasks.task_board') }}" style="display:flex;gap:8px;">
+      <select name="project_id" class="form-select" onchange="this.form.submit()" style="min-width:210px;">
+        <option value="">All Projects</option>
+        {% for p in projects %}
+          <option value="{{ p.id }}" {% if selected_project_id == p.id %}selected{% endif %}>{{ p.name }}</option>
+        {% endfor %}
+      </select>
+    </form>
+    <a href="{{ url_for('tasks.add_task', project_id=selected_project_id) }}" class="btn btn-primary">+ Task</a>
+  </div>
+</div>
+
+<div class="kanban-board">
+  {% for col_key, col_title, badge_cls in [
+    ('waiting', 'Waiting / Ready', 'neutral'),
+    ('in_progress', 'In Progress', 'ochre'),
+    ('blocked', 'Blocked by Dependency', 'blocked'),
+    ('completed', 'Completed', 'completed')
+  ] %}
+  <div class="kanban-column">
+    <div class="kanban-col-header">
+      <span>{{ col_title }}</span>
+      <span class="badge badge-{{ badge_cls }}">{{ columns[col_key]|length }}</span>
+    </div>
+    <div class="kanban-cards">
+      {% for t in columns[col_key] %}
+      <div class="task-card {% if t.status == 'blocked' %}is-blocked{% elif t.status == 'completed' %}is-completed{% endif %}">
+        <div class="task-card-meta">
+          <span class="mono">{{ t.task_code }}</span>
+          <span class="badge badge-{% if t.priority == 'critical' %}critical{% elif t.priority == 'high' %}high{% else %}neutral{% endif %}">{{ priority_label(t.priority) }}</span>
+        </div>
+        <div>
+          <a href="{{ url_for('tasks.task_details', task_id=t.id) }}"><strong>{{ t.title }}</strong></a>
+        </div>
+        <div class="text-muted" style="font-size:12px;">
+          {{ t.assignee.name if t.assignee else 'Unassigned' }} &bull; {{ format_relative_due(t.due_date, t.status) }}
+        </div>
+        <select class="status-select-inline js-task-status-select" data-task-id="{{ t.id }}" data-reload-on-change="true">
+          {% for s in ['waiting', 'in_progress', 'blocked', 'completed'] %}
+            <option value="{{ s }}" {% if t.status == s %}selected{% endif %}>{{ status_label(s) }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      {% else %}
+      <p class="text-muted" style="font-size:13px;padding:12px 4px;">No tasks in this column.</p>
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/task.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,33 @@
+# Python & Virtual Environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.Python
+venv/
+.venv/
+env/
+
+# Environment & Local Secrets
+.env
+.env.local
+
+# SQLite Database & Runtime Outputs
+instance/*.db
+instance/*.sqlite*
+exports/reports/*.pdf
+exports/reports/*.csv
+exports/reports/*.json
+exports/charts/*.png
+exports/charts/*.svg
+
+# Testing & Coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# IDE & OS Files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Projects{% endblock %}
+{% block breadcrumb %}Projects Directory{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Projects</h1>
+    <p class="page-subtitle">Manage project timelines, task dependency networks, and overall delivery health.</p>
+  </div>
+  <a href="{{ url_for('projects.add_project') }}" class="btn btn-primary">+ Create Project</a>
+</div>
+
+<form method="GET" action="{{ url_for('projects.list_projects') }}" class="filter-bar">
+  <input type="text" name="q" value="{{ search }}" placeholder="Search project name or code..." class="form-control" style="max-width:280px;">
+  <select name="status" class="form-select" style="max-width:190px;">
+    <option value="">All statuses</option>
+    {% for s in statuses %}
+      <option value="{{ s }}" {% if status_filter == s %}selected{% endif %}>{{ status_label(s) }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
+  {% if search or status_filter %}
+    <a href="{{ url_for('projects.list_projects') }}" class="btn btn-ghost btn-sm">Reset</a>
+  {% endif %}
+</form>
+
+{% if project_items %}
+<div class="grid-3">
+  {% for item in project_items %}
+  {% set p = item.project %}
+  {% set a = item.analysis %}
+  <div class="card project-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      <span class="project-code">{{ p.code }}</span>
+      <span class="badge badge-{{ p.status }}">{{ status_label(p.status) }}</span>
+    </div>
+    <div>
+      <h3 style="margin-bottom:4px;"><a href="{{ url_for('projects.project_details', project_id=p.id) }}">{{ p.name }}</a></h3>
+      <p class="text-muted" style="font-size:13px;">{{ p.description[:110] }}{% if p.description|length > 110 %}&hellip;{% endif %}</p>
+    </div>
+
+    <div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;">
+        <span class="text-muted">Completion</span>
+        <strong>{{ p.completion_rate }}%</strong>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" style="width:{{ p.completion_rate }}%;"></div>
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;font-size:13px;color:#4C4F49;border-top:1px solid #E2DDD2;padding-top:10px;">
+      <span>Deadline: <strong>{{ format_date_human(p.deadline) }}</strong></span>
+      <span class="badge badge-{{ a.overall_risk_level }}">Health {{ a.health_score }}/100</span>
+    </div>
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <a href="{{ url_for('projects.project_details', project_id=p.id) }}" class="btn btn-primary btn-sm">Workspace</a>
+      <a href="{{ url_for('dependencies.dependency_graph', project_id=p.id) }}" class="btn btn-secondary btn-sm">Graph</a>
+      <a href="{{ url_for('projects.project_timeline', project_id=p.id) }}" class="btn btn-secondary btn-sm">Timeline</a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <img src="{{ url_for('static', filename='images/empty-state.svg') }}" alt="No projects">
+  <h3>No matching projects</h3>
+  <p class="text-muted" style="margin-bottom:14px;">Create a project to map task dependencies and monitor bottlenecks.</p>
+  <a href="{{ url_for('projects.add_project') }}" class="btn btn-primary">+ Create Project</a>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Add Milestone{% endblock %}
+{% block breadcrumb %}Milestones / Add Milestone{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Add Milestone</h1>
+    <p class="page-subtitle">Anchor key launch gates to deliverable tasks so downstream slips trigger early warnings.</p>
+  </div>
+  <a href="{{ url_for('milestones.list_milestones') }}" class="btn btn-secondary">Back</a>
+</div>
+
+<div class="card" style="max-width:720px;">
+  <form method="POST" action="{{ url_for('milestones.add_milestone') }}" class="form-grid">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="form-group">
+      <label class="form-label" for="ms-proj">Project</label>
+      <select id="ms-proj" name="project_id" class="form-select" required>
+        {% for p in projects %}
+          <option value="{{ p.id }}" {% if selected_project_id == p.id %}selected{% endif %}>{{ p.code }} — {{ p.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="ms-task">Linked Task (Optional)</label>
+      <select id="ms-task" name="linked_task_id" class="form-select">
+        <option value="">None (project-level gate)</option>
+        {% for t in tasks %}
+          <option value="{{ t.id }}">{{ t.task_code }} — {{ t.title }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group full">
+      <label class="form-label" for="ms-title">Milestone Title</label>
+      <input id="ms-title" name="title" type="text" class="form-control" required value="{{ form_data.get('title', '') }}" placeholder="e.g., Production Release Sign-off">
+    </div>
+
+    <div class="form-group full">
+      <label class="form-label" for="ms-desc">Gate Criteria</label>
+      <textarea id="ms-desc" name="description" rows="2" class="form-textarea">{{ form_data.get('description', '') }}</textarea>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="ms-date">Target Date</label>
+      <input id="ms-date" name="target_date" type="date" class="form-control" required value="{{ form_data.get('target_date', '') }}">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="ms-status">Initial Status</label>
+      <select id="ms-status" name="status" class="form-select">
+        {% for s in statuses %}
+          <option value="{{ s }}" {% if form_data.get('status') == s %}selected{% endif %}>{{ status_label(s) }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group full" style="flex-direction:row;justify-content:flex-end;gap:10px;">
+      <a href="{{ url_for('milestones.list_milestones') }}" class="btn btn-secondary">Cancel</a>
+      <button type="submit" class="btn btn-primary">Save Milestone</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

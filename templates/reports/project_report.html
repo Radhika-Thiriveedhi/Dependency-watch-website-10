@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Project Report — {{ project.name }}{% endblock %}
+{% block breadcrumb %}Reports / Project Summary{% endblock %}
+
+{% block content %}
+<div class="page-header no-print">
+  <div>
+    <h1 class="page-title">Project Execution Report</h1>
+    <p class="page-subtitle">Generated {{ generated_at }} &bull; {{ project.name }}</p>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+    <form method="GET" action="{{ url_for('reports.project_report') }}">
+      <select name="project_id" class="form-select" onchange="this.form.submit()">
+        {% for p in projects %}
+          <option value="{{ p.id }}" {% if p.id == project.id %}selected{% endif %}>{{ p.code }} — {{ p.name }}</option>
+        {% endfor %}
+      </select>
+    </form>
+    <a href="{{ url_for('reports.risk_report', project_id=project.id) }}" class="btn btn-secondary btn-sm">Risk Audit</a>
+    <a href="{{ url_for('reports.export_report', project_id=project.id) }}" class="btn btn-primary btn-sm">Download Exports</a>
+    <button type="button" onclick="window.print()" class="btn btn-secondary btn-sm">Print</button>
+  </div>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi-card accent-pine">
+    <span class="kpi-label">Health Index</span>
+    <span class="kpi-value">{{ analysis.health_score }}/100</span>
+    <span class="kpi-note">{{ analysis.overall_risk_level|upper }} risk profile</span>
+  </div>
+  <div class="kpi-card accent-ochre">
+    <span class="kpi-label">Critical Path</span>
+    <span class="kpi-value">{{ analysis.critical_path.project_duration_days }}d</span>
+    <span class="kpi-note">{{ analysis.critical_path.critical_task_ids|length }} zero-slack tasks</span>
+  </div>
+  <div class="kpi-card accent-terracotta">
+    <span class="kpi-label">Forecast Slip</span>
+    <span class="kpi-value">{{ analysis.schedule.deadline_slip_days }}d</span>
+    <span class="kpi-note">Forecast: {{ analysis.schedule.forecast_completion_date or '—' }}</span>
+  </div>
+  <div class="kpi-card accent-crimson">
+    <span class="kpi-label">Active Findings</span>
+    <span class="kpi-value">{{ analysis.risk_count }}</span>
+    <span class="kpi-note">{{ analysis.blocked_tasks|length }} blocked &bull; {{ analysis.bottlenecks|length }} bottlenecks</span>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Task Schedule &amp; Float Ledger</h2>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Task</th>
+          <th>Status</th>
+          <th>Start</th>
+          <th>Due</th>
+          <th>Float</th>
+          <th>Risk Score</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in tasks %}
+        {% set m = analysis.critical_path.task_metrics.get(t.id, {}) %}
+        {% set tr = analysis.task_risk_map.get(t.id, {'score': 0, 'level': 'low'}) %}
+        <tr>
+          <td><span class="mono">{{ t.task_code }}</span></td>
+          <td><strong>{{ t.title }}</strong></td>
+          <td><span class="badge badge-{{ t.status }}">{{ status_label(t.status) }}</span></td>
+          <td>{{ format_date_human(t.start_date) }}</td>
+          <td>{{ format_date_human(t.due_date) }}</td>
+          <td>{% if m.get('is_critical') %}<span class="badge badge-terracotta">0d (CP)</span>{% else %}{{ m.get('total_float', '—') }}d{% endif %}</td>
+          <td><span class="badge badge-{{ tr.level }}">{{ tr.score|round|int }}/100</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

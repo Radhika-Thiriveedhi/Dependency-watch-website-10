@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Export Reports — {{ project.name }}{% endblock %}
+{% block breadcrumb %}Reports / Export Center{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Export Reports &amp; Charts</h1>
+    <p class="page-subtitle">Generate audit deliverables saved under <span class="mono">exports/</span> for stakeholders.</p>
+  </div>
+  <form method="GET" action="{{ url_for('reports.export_report') }}">
+    <select name="project_id" class="form-select" onchange="this.form.submit()">
+      {% for p in projects %}
+        <option value="{{ p.id }}" {% if p.id == project.id %}selected{% endif %}>{{ p.code }} — {{ p.name }}</option>
+      {% endfor %}
+    </select>
+  </form>
+</div>
+
+<div class="grid-2">
+  <div class="card stack-md">
+    <span class="badge badge-terracotta" style="align-self:flex-start;">PDF Deliverable</span>
+    <h3>Executive Risk &amp; Critical Path PDF</h3>
+    <p class="text-muted" style="font-size:14px;">Multi-section PDF with health summary, embedded task risk bar chart, active findings, and critical path chain.</p>
+    <a href="{{ url_for('reports.download_report', project_id=project.id, fmt='pdf') }}" class="btn btn-primary" style="align-self:flex-start;">Download PDF Report</a>
+  </div>
+
+  <div class="card stack-md">
+    <span class="badge badge-low" style="align-self:flex-start;">Spreadsheet CSV</span>
+    <h3>Task Float &amp; Risk Matrix (CSV)</h3>
+    <p class="text-muted" style="font-size:14px;">Tabular CSV listing every task, total float, critical path membership, and risk factors for Excel or Sheets.</p>
+    <a href="{{ url_for('reports.download_report', project_id=project.id, fmt='csv') }}" class="btn btn-primary" style="align-self:flex-start;">Download CSV Matrix</a>
+  </div>
+
+  <div class="card stack-md">
+    <span class="badge badge-ochre" style="align-self:flex-start;">Chart Image</span>
+    <h3>Task Risk Exposure Chart (PNG)</h3>
+    <p class="text-muted" style="font-size:14px;">High-DPI warm-toned horizontal risk chart comparing exposure across tasks for slide decks.</p>
+    <a href="{{ url_for('reports.download_report', project_id=project.id, fmt='chart') }}" class="btn btn-secondary" style="align-self:flex-start;">Download Chart PNG</a>
+  </div>
+
+  <div class="card stack-md">
+    <span class="badge badge-neutral" style="align-self:flex-start;">JSON Telemetry</span>
+    <h3>Full Graph &amp; Risk Audit (JSON)</h3>
+    <p class="text-muted" style="font-size:14px;">Complete machine-readable snapshot of nodes, dependency edges, critical path, and risk findings.</p>
+    <a href="{{ url_for('reports.download_report', project_id=project.id, fmt='json') }}" class="btn btn-secondary" style="align-self:flex-start;">Download JSON Audit</a>
+  </div>
+</div>
+{% endblock %}

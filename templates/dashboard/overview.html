@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Portfolio Overview{% endblock %}
+{% block breadcrumb %}Portfolio Overview{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Cross-Project Portfolio Overview</h1>
+    <p class="page-subtitle">Compare critical path durations, blocked tasks, and schedule variance across active initiatives.</p>
+  </div>
+  <a href="{{ url_for('projects.add_project') }}" class="btn btn-primary">+ New Project</a>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Project Name</th>
+          <th>Tasks</th>
+          <th>Deps</th>
+          <th>Critical Path</th>
+          <th>Blocked</th>
+          <th>Cycles</th>
+          <th>Forecast End</th>
+          <th>Health</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for card in project_cards %}
+        <tr>
+          <td><span class="project-code">{{ card.project.code }}</span></td>
+          <td>
+            <a href="{{ url_for('projects.project_details', project_id=card.project.id) }}"><strong>{{ card.project.name }}</strong></a>
+            <div class="text-muted" style="font-size:12px;">Owner: {{ card.project.owner.name if card.project.owner else '—' }}</div>
+          </td>
+          <td>{{ card.task_count }}</td>
+          <td>{{ card.dependency_count }}</td>
+          <td>{{ card.analysis.critical_path.project_duration_days }}d</td>
+          <td>
+            {% if card.analysis.blocked_tasks %}
+              <span class="badge badge-blocked">{{ card.analysis.blocked_tasks|length }} blocked</span>
+            {% else %}
+              <span class="text-muted">0</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if card.analysis.cycles.has_cycle %}
+              <span class="badge badge-critical">{{ card.analysis.cycles.cycles|length }} loop</span>
+            {% else %}
+              <span class="badge badge-low">Clean</span>
+            {% endif %}
+          </td>
+          <td>
+            {{ card.analysis.schedule.forecast_completion_date or '—' }}
+            {% if card.analysis.schedule.deadline_slip_days > 0 %}
+              <div class="text-crimson" style="font-size:12px;">+{{ card.analysis.schedule.deadline_slip_days }}d slip</div>
+            {% endif %}
+          </td>
+          <td><span class="badge badge-{{ card.analysis.overall_risk_level }}">{{ card.analysis.health_score }}/100</span></td>
+          <td>
+            <div style="display:flex;gap:6px;">
+              <a href="{{ url_for('dependencies.dependency_graph', project_id=card.project.id) }}" class="btn btn-secondary btn-sm">Graph</a>
+              <a href="{{ url_for('reports.project_report', project_id=card.project.id) }}" class="btn btn-ghost btn-sm">Report</a>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="10" class="text-muted">No projects created yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

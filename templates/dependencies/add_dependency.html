@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Add Dependency{% endblock %}
+{% block breadcrumb %}Dependencies / Add Dependency{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Link Task Dependency</h1>
+    <p class="page-subtitle">Define which prerequisite task governs a downstream task. Circular loops are caught automatically.</p>
+  </div>
+  <a href="{{ url_for('dependencies.list_dependencies') }}" class="btn btn-secondary">Back to Links</a>
+</div>
+
+<div class="card" style="max-width:760px;">
+  <div id="cycle-precheck-warning" class="cycle-banner" style="display:none;">
+    <strong>Circular Dependency Warning:</strong>
+    <span id="cycle-precheck-text"></span>
+  </div>
+
+  <form method="POST" action="{{ url_for('dependencies.add_dependency') }}" class="form-grid">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="form-group full">
+      <label class="form-label" for="dep-project-select">Project</label>
+      <select id="dep-project-select" name="project_id" class="form-select" required>
+        {% for p in projects %}
+          <option value="{{ p.id }}" {% if selected_project.id == p.id %}selected{% endif %}>{{ p.code }} — {{ p.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="dep-pred-select">Prerequisite Task (Predecessor / A)</label>
+      <select id="dep-pred-select" name="predecessor_task_id" class="form-select" required>
+        <option value="">Select prerequisite task...</option>
+        {% for t in tasks %}
+          <option value="{{ t.id }}" {% if form_data.get('predecessor_task_id')|string == t.id|string %}selected{% endif %}>{{ t.task_code }} — {{ t.title }} ({{ status_label(t.status) }})</option>
+        {% endfor %}
+      </select>
+      <span class="form-help">Task A that must satisfy the rule first.</span>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="dep-succ-select">Dependent Task (Successor / B)</label>
+      <select id="dep-succ-select" name="successor_task_id" class="form-select" required>
+        <option value="">Select dependent task...</option>
+        {% for t in tasks %}
+          <option value="{{ t.id }}" {% if form_data.get('successor_task_id')|string == t.id|string %}selected{% endif %}>{{ t.task_code }} — {{ t.title }} ({{ status_label(t.status) }})</option>
+        {% endfor %}
+      </select>
+      <span class="form-help">Task B that waits on Task A.</span>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="dep-type">Dependency Type</label>
+      <select id="dep-type" name="dependency_type" class="form-select">
+        {% for dt in dependency_types %}
+          <option value="{{ dt }}" {% if form_data.get('dependency_type', 'FS') == dt %}selected{% endif %}>{{ type_labels[dt] }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="dep-lag">Lag / Buffer Days</label>
+      <input id="dep-lag" name="lag_days" type="number" min="0" max="60" class="form-control" value="{{ form_data.get('lag_days', 0) }}">
+    </div>
+
+    <div class="form-group full">
+      <label class="form-label" for="dep-notes">Handoff Notes</label>
+      <input id="dep-notes" name="notes" type="text" class="form-control" value="{{ form_data.get('notes', '') }}" placeholder="Why does Task B wait on Task A?">
+    </div>
+
+    <div class="form-group full">
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:#4C4F49;">
+        <input type="checkbox" name="allow_cycle" value="1">
+        Allow saving circular dependency to test Risk Detector warnings (normally blocked)
+      </label>
+    </div>
+
+    <div class="form-group full" style="flex-direction:row;justify-content:flex-end;gap:10px;">
+      <a href="{{ url_for('dependencies.list_dependencies', project_id=selected_project.id) }}" class="btn btn-secondary">Cancel</a>
+      <button type="submit" class="btn btn-primary">Create Dependency Link</button>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/dependency.js') }}"></script>
+{% endblock %}

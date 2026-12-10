@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block breadcrumb %}Notifications Inbox{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Alerts &amp; Notifications</h1>
+    <p class="page-subtitle">Automated warnings when dependencies block tasks, loops emerge, or milestones slip.</p>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center;">
+    <a href="{{ url_for('dashboard.notifications', filter='all') }}" class="btn btn-sm {% if filter_mode != 'unread' %}btn-primary{% else %}btn-secondary{% endif %}">All</a>
+    <a href="{{ url_for('dashboard.notifications', filter='unread') }}" class="btn btn-sm {% if filter_mode == 'unread' %}btn-primary{% else %}btn-secondary{% endif %}">Unread</a>
+    <form method="POST" action="{{ url_for('dashboard.read_all_notifications') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-secondary btn-sm">Mark All Read</button>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  {% if notifications %}
+    <div class="stack-md">
+      {% for note in notifications %}
+      <div class="risk-feed-item" style="{% if not note.is_read %}border-left:4px solid #1F5E43;background:#FFFFFF;{% endif %}">
+        <div class="risk-feed-top">
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span class="badge badge-{% if note.category == 'cycle' %}critical{% elif note.category == 'delay' %}terracotta{% else %}ochre{% endif %}">{{ note.category|upper }}</span>
+            {% if not note.is_read %}<span class="badge badge-active">Unread</span>{% endif %}
+          </div>
+          <span class="text-muted" style="font-size:12px;">{{ note.created_at.strftime('%b %d, %H:%M UTC') }}</span>
+        </div>
+        <div style="font-size:14px;">{{ note.message }}</div>
+        <div style="display:flex;gap:10px;align-items:center;">
+          {% if note.link_url %}
+            <a href="{{ note.link_url }}" class="btn btn-secondary btn-sm">Inspect</a>
+          {% endif %}
+          {% if not note.is_read %}
+            <form method="POST" action="{{ url_for('dashboard.read_notification', notification_id=note.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-ghost btn-sm">Mark Read</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <img src="{{ url_for('static', filename='images/empty-state.svg') }}" alt="No alerts">
+      <h3>No notifications here</h3>
+      <p class="text-muted">Risk scans and task transitions will surface alerts automatically.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

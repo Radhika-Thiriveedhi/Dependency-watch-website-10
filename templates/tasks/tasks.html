@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Tasks{% endblock %}
+{% block breadcrumb %}Tasks Directory{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Tasks</h1>
+    <p class="page-subtitle">Filter work items across projects, transition status, and trace overdue delays.</p>
+  </div>
+  <div style="display:flex;gap:8px;">
+    <a href="{{ url_for('tasks.task_board', project_id=selected_project_id) }}" class="btn btn-secondary">Board View</a>
+    <a href="{{ url_for('tasks.add_task', project_id=selected_project_id) }}" class="btn btn-primary">+ New Task</a>
+  </div>
+</div>
+
+<form method="GET" action="{{ url_for('tasks.list_tasks') }}" class="filter-bar">
+  <input type="text" name="q" value="{{ search }}" placeholder="Search task title..." class="form-control" style="max-width:230px;">
+  <select name="project_id" class="form-select" style="max-width:220px;">
+    <option value="">All projects</option>
+    {% for p in projects %}
+      <option value="{{ p.id }}" {% if selected_project_id == p.id %}selected{% endif %}>{{ p.name }}</option>
+    {% endfor %}
+  </select>
+  <select name="status" class="form-select" style="max-width:165px;">
+    <option value="">All statuses</option>
+    {% for s in statuses %}
+      <option value="{{ s }}" {% if status_filter == s %}selected{% endif %}>{{ status_label(s) }}</option>
+    {% endfor %}
+  </select>
+  <select name="priority" class="form-select" style="max-width:165px;">
+    <option value="">All priorities</option>
+    {% for pr in priorities %}
+      <option value="{{ pr }}" {% if priority_filter == pr %}selected{% endif %}>{{ priority_label(pr) }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
+</form>
+
+<div class="card">
+  {% if tasks %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Task Title</th>
+          <th>Project</th>
+          <th>Assignee</th>
+          <th>Status</th>
+          <th>Priority</th>
+          <th>Due Date</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in tasks %}
+        <tr>
+          <td><span class="mono">{{ t.task_code }}</span></td>
+          <td>
+            <a href="{{ url_for('tasks.task_details', task_id=t.id) }}"><strong>{{ t.title }}</strong></a>
+            {% if t.effective_delay_days > 0 and t.status != 'completed' %}
+              <div><span class="badge badge-critical">+{{ t.effective_delay_days }}d delay</span></div>
+            {% endif %}
+          </td>
+          <td><a href="{{ url_for('projects.project_details', project_id=t.project_id) }}">{{ t.project.name }}</a></td>
+          <td>{{ t.assignee.name if t.assignee else 'Unassigned' }}</td>
+          <td>
+            <select class="status-select-inline js-task-status-select" data-task-id="{{ t.id }}">
+              {% for s in statuses %}
+                <option value="{{ s }}" {% if t.status == s %}selected{% endif %}>{{ status_label(s) }}</option>
+              {% endfor %}
+            </select>
+          </td>
+          <td><span class="badge badge-{% if t.priority == 'critical' %}critical{% elif t.priority == 'high' %}high{% elif t.priority == 'medium' %}medium{% else %}neutral{% endif %}">{{ priority_label(t.priority) }}</span></td>
+          <td>
+            {{ format_date_human(t.due_date) }}
+            <div class="text-muted" style="font-size:12px;">{{ format_relative_due(t.due_date, t.status) }}</div>
+          </td>
+          <td>
+            <div style="display:flex;gap:6px;">
+              <a href="{{ url_for('risks.impact_analysis', task_id=t.id) }}" class="btn btn-secondary btn-sm">Impact</a>
+              <a href="{{ url_for('tasks.edit_task', task_id=t.id) }}" class="btn btn-ghost btn-sm">Edit</a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <img src="{{ url_for('static', filename='images/empty-state.svg') }}" alt="No tasks">
+    <h3>No tasks match these filters</h3>
+    <a href="{{ url_for('tasks.add_task') }}" class="btn btn-primary" style="margin-top:10px;">+ Create Task</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/task.js') }}"></script>
+{% endblock %}

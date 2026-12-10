@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Edit {{ task.title }}{% endblock %}
+{% block breadcrumb %}Tasks / {{ task.task_code }} / Edit{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Edit Task — {{ task.title }}</h1>
+    <p class="page-subtitle">Updating dates, delay estimates, or status automatically refreshes downstream blocks and risk scores.</p>
+  </div>
+  <a href="{{ url_for('tasks.task_details', task_id=task.id) }}" class="btn btn-secondary">Back</a>
+</div>
+
+<div class="card" style="max-width:780px;">
+  <form method="POST" action="{{ url_for('tasks.edit_task', task_id=task.id) }}" class="form-grid">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="form-group full">
+      <label class="form-label" for="et-title">Task Title</label>
+      <input id="et-title" name="title" type="text" class="form-control" required value="{{ task.title }}">
+    </div>
+
+    <div class="form-group full">
+      <label class="form-label" for="et-desc">Description</label>
+      <textarea id="et-desc" name="description" rows="3" class="form-textarea">{{ task.description }}</textarea>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="et-assignee">Assignee</label>
+      <select id="et-assignee" name="assignee_id" class="form-select">
+        <option value="">Unassigned</option>
+        {% for u in users %}
+          <option value="{{ u.id }}" {% if task.assignee_id == u.id %}selected{% endif %}>{{ u.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="et-progress">Completion (%)</label>
+      <input id="et-progress" name="progress" type="number" min="0" max="100" class="form-control" value="{{ task.progress }}">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="et-start">Start Date</label>
+      <input id="et-start" name="start_date" type="date" class="form-control" required value="{{ task.start_date.isoformat() }}">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="et-due">Due Date</label>
+      <input id="et-due" name="due_date" type="date" class="form-control" required value="{{ task.due_date.isoformat() }}">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="et-dur">Duration (Days)</label>
+      <input id="et-dur" name="duration" type="number" min="1" max="365" class="form-control" required value="{{ task.duration }}">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="et-delay">Estimated Slip / Delay (Days)</label>
+      <input id="et-delay" name="estimated_delay_days" type="number" min="0" max="120" class="form-control" value="{{ task.estimated_delay_days }}">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="et-status">Status</label>
+      <select id="et-status" name="status" class="form-select">
+        {% for s in statuses %}
+          <option value="{{ s }}" {% if task.status == s %}selected{% endif %}>{{ status_label(s) }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="et-prio">Priority</label>
+      <select id="et-prio" name="priority" class="form-select">
+        {% for pr in priorities %}
+          <option value="{{ pr }}" {% if task.priority == pr %}selected{% endif %}>{{ priority_label(pr) }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group full" style="flex-direction:row;justify-content:flex-end;gap:10px;margin-top:6px;">
+      <button type="submit" class="btn btn-primary">Save Changes</button>
+    </div>
+  </form>
+
+  <hr style="border:none;border-top:1px solid #E2DDD2;margin:20px 0;">
+  <form method="POST" action="{{ url_for('tasks.delete_task', task_id=task.id) }}" data-confirm="Delete this task and its dependency links?">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="btn btn-danger btn-sm">Delete Task</button>
+  </form>
+</div>
+{% endblock %}

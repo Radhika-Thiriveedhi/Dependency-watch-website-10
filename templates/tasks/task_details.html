@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}{{ task.title }}{% endblock %}
+{% block breadcrumb %}Tasks / {{ task.task_code }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
+      <span class="project-code">{{ task.task_code }}</span>
+      <span class="badge badge-{{ task.status }}">{{ status_label(task.status) }}</span>
+      <span class="badge badge-{{ task_risk.level }}">Risk {{ task_risk.score|round|int }}/100</span>
+      {% if task.is_overdue %}<span class="badge badge-overdue">{{ task.days_overdue }}d Overdue</span>{% endif %}
+    </div>
+    <h1 class="page-title">{{ task.title }}</h1>
+    <p class="page-subtitle">
+      Project: <a href="{{ url_for('projects.project_details', project_id=task.project_id) }}">{{ task.project.name }}</a> &bull;
+      Owner: <strong>{{ task.assignee.name if task.assignee else 'Unassigned' }}</strong> &bull;
+      Window: {{ format_date_human(task.start_date) }} &rarr; {{ format_date_human(task.due_date) }} ({{ task.duration }}d)
+    </p>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <a href="{{ url_for('risks.impact_analysis', task_id=task.id) }}" class="btn btn-terracotta btn-sm">Open Delay Simulator</a>
+    <a href="{{ url_for('dependencies.add_dependency', project_id=task.project_id) }}" class="btn btn-secondary btn-sm">+ Link Dependency</a>
+    <a href="{{ url_for('tasks.edit_task', task_id=task.id) }}" class="btn btn-primary btn-sm">Edit Task</a>
+  </div>
+</div>
+
+<div class="grid-2" style="margin-bottom:18px;">
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Upstream Prerequisites ({{ prereq_info.prerequisites|length }})</h2>
+      {% if prereq_info.is_blocked %}
+        <span class="badge badge-blocked">{{ prereq_info.blocking_prerequisites|length }} Blocking</span>
+      {% else %}
+        <span class="badge badge-low">Clear to Run</span>
+      {% endif %}
+    </div>
+    {% if prereq_info.prerequisites %}
+      <div class="stack-md">
+        {% for p in prereq_info.prerequisites %}
+        <div class="risk-feed-item">
+          <div class="risk-feed-top">
+            <a href="{{ url_for('tasks.task_details', task_id=p.task.id) }}"><strong>{{ p.task.title }}</strong></a>
+            <span class="badge badge-{% if p.is_blocking %}blocked{% else %}completed{% endif %}">
+              {% if p.is_blocking %}Blocking ({{ p.dependency_type }}){% else %}Satisfied{% endif %}
+            </span>
+          </div>
+          <div class="text-muted" style="font-size:12px;">
+            Status: {{ status_label(p.task.status) }} &bull; Due {{ format_date_human(p.task.due_date) }}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="text-muted">This task has no upstream dependencies.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Quick Transition &amp; Risk Signals</h2>
+    </div>
+    <p style="font-size:14px;margin-bottom:14px;color:#4C4F49;">{{ task.description or 'No detailed specification recorded.' }}</p>
+
+    <form method="POST" action="{{ url_for('tasks.update_task_status', task_id=task.id) }}" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:16px;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <select name="status" class="form-select" style="max-width:190px;">
+        {% for s in statuses %}
+          <option value="{{ s }}" {% if task.status == s %}selected{% endif %}>{{ status_label(s) }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-primary btn-sm">Update Status</button>
+    </form>
+
+    {% if task_risk.reasons %}
+      <div style="font-size:13px;font-weight:700;margin-bottom:6px;">Detected Risk Factors</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        {% for reason in task_risk.reasons %}
+          <span class="badge badge-{{ task_risk.level }}">{{ reason }}</span>
+        {% endfor %}
+      </div>
+    {% else %}
+      <span class="badge badge-low">No active risk warnings on this task</span>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Downstream Delay Impact Preview (+{{ impact.delay_days }}d {% if impact.is_simulated %}Simulated{% else %}Observed{% endif %})</h2>
+    <form method="GET" action="{{ url_for('tasks.task_details', task_id=task.id) }}" style="display:flex;gap:8px;align-items:center;">
+      <input type="number" name="sim_delay" min="1" max="30" value="{{ impact.delay_days }}" class="form-control" style="width:82px;padding:5px 8px;">
+      <button type="submit" class="btn btn-secondary btn-sm">Test +Days</button>
+    </form>
+  </div>
+  {% if impact.downstream_tasks %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Task</th>
+            <th>Relation</th>
+            <th>Original Due</th>
+            <th>Projected Due</th>
+            <th>Propagated Slip</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for d in impact.downstream_tasks %}
+          <tr>
+            <td><a href="{{ url_for('tasks.task_details', task_id=d.task_id) }}"><strong>{{ d.title }}</strong></a></td>
+            <td>{{ 'Direct' if d.is_direct else 'Downstream Hop ' ~ d.hop_distance }}</td>
+            <td>{{ d.original_due_date or '—' }}</td>
+            <td><strong>{{ d.projected_due_date or '—' }}</strong></td>
+            <td>
+              {% if d.buffer_absorbed %}
+                <span class="badge badge-low">Absorbed by buffer</span>
+              {% else %}
+                <span class="badge badge-critical">+{{ d.slip_days }}d</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="text-muted">No downstream tasks depend on this deliverable.</p>
+  {% endif %}
+</div>
+{% endblock %}
