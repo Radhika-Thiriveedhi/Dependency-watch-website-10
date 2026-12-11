@@ -21,8 +21,15 @@
     }
     const alert = document.createElement("div");
     alert.className = `alert alert-${category}`;
-    alert.innerHTML = `<span>${escapeHtml(message)}</span><button type="button" class="alert-close" aria-label="Close">&times;</button>`;
-    alert.querySelector(".alert-close").addEventListener("click", () => alert.remove());
+    const span = document.createElement("span");
+    span.textContent = String(message ?? "");
+    const closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.className = "alert-close";
+    closeBtn.setAttribute("aria-label", "Close");
+    closeBtn.textContent = "\u00d7";
+    closeBtn.addEventListener("click", () => alert.remove());
+    alert.append(span, closeBtn);
     container.appendChild(alert);
     setTimeout(() => {
       if (alert.parentElement) alert.remove();

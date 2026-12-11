@@ -16,16 +16,18 @@
         const data = await resp.json();
         const tasks = data.tasks || [];
 
-        const buildOptions = (placeholder) => {
-          let html = `<option value="">${placeholder}</option>`;
+        const populateSelect = (selectEl, placeholder) => {
+          const frag = document.createDocumentFragment();
+          frag.appendChild(new Option(placeholder, ""));
           tasks.forEach((t) => {
-            html += `<option value="${t.id}">${window.DW.escapeHtml(t.code)} — ${window.DW.escapeHtml(t.title)} (${window.DW.escapeHtml(t.status.replace("_", " "))})</option>`;
+            const label = `${t.code} — ${t.title} (${String(t.status || "").replace("_", " ")})`;
+            frag.appendChild(new Option(label, String(t.id)));
           });
-          return html;
+          selectEl.replaceChildren(frag);
         };
 
-        predSelect.innerHTML = buildOptions("Select prerequisite task...");
-        succSelect.innerHTML = buildOptions("Select dependent task...");
+        populateSelect(predSelect, "Select prerequisite task...");
+        populateSelect(succSelect, "Select dependent task...");
         if (warningBox) warningBox.style.display = "none";
       } catch (err) {
         window.DW.showToast("Could not load tasks for selected project.", "danger");
