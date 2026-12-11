@@ -18,6 +18,18 @@ from utils.helpers import safe_int
 report_bp = Blueprint("reports", __name__)
 
 
+def _render_report_view(template_name: str, project_id: int | None):
+    projects = Project.query.order_by(Project.name).all()
+    if not projects:
+        flash("Create a project first to view or export reports.", "warning")
+        return redirect(url_for("projects.add_project"))
+    target_id = project_id or safe_int(request.args.get("project_id")) or projects[0].id
+    report_data = build_project_report_data(target_id)
+    if not report_data:
+        abort(404)
+    return render_template(template_name, projects=projects, **report_data)
+
+
 def _resolve_target_project() -> tuple[list[Project], Project | None]:
     projects = Project.query.order_by(Project.name).all()
     if not projects:
