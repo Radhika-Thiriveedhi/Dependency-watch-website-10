@@ -21,6 +21,17 @@ from utils.validators import validate_project_input
 project_bp = Blueprint("projects", __name__)
 
 
+def _parse_project_post(fallback_status: str = "active"):
+    name = request.form.get("name")
+    code = (request.form.get("code") or "").strip().upper()
+    description = (request.form.get("description") or "").strip()
+    start_raw = request.form.get("start_date")
+    deadline_raw = request.form.get("deadline")
+    status = request.form.get("status") or fallback_status
+    errors, parsed = validate_project_input(name, start_raw, deadline_raw, status)
+    return errors, parsed, code, description
+
+
 @project_bp.route("/projects")
 @login_required
 def list_projects():
@@ -53,14 +64,7 @@ def list_projects():
 def add_project():
     """Create a new tracked project."""
     if request.method == "POST":
-        name = request.form.get("name")
-        code = (request.form.get("code") or "").strip().upper()
-        description = (request.form.get("description") or "").strip()
-        start_raw = request.form.get("start_date")
-        deadline_raw = request.form.get("deadline")
-        status = request.form.get("status") or "active"
-
-        errors, parsed = validate_project_input(name, start_raw, deadline_raw, status)
+        errors, parsed, code, description = _parse_project_post("active")
         if errors:
             for err in errors:
                 flash(err, "danger")
@@ -125,14 +129,7 @@ def edit_project(project_id: int):
     project = db.get_or_404(Project, project_id)
 
     if request.method == "POST":
-        name = request.form.get("name")
-        code = (request.form.get("code") or "").strip().upper()
-        description = (request.form.get("description") or "").strip()
-        start_raw = request.form.get("start_date")
-        deadline_raw = request.form.get("deadline")
-        status = request.form.get("status") or project.status
-
-        errors, parsed = validate_project_input(name, start_raw, deadline_raw, status)
+        errors, parsed, code, description = _parse_project_post(project.status)
         if errors:
             for err in errors:
                 flash(err, "danger")
