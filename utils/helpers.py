@@ -51,3 +51,14 @@ def generate_project_code(name: str, fallback: str = "PRJ") -> str:
         return words[0][:4].upper()
     letters = "".join(w[0] for w in words[:4])
     return letters.upper()
+
+
+
+def sanitize_csv_cell(value) -> str:
+    """Neutralize spreadsheet formula triggers on CSV text cells."""
+    if value is None:
+        return ""
+    text = str(value)
+    if text and text[0] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + text
+    return text

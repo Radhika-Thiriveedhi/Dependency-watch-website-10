@@ -15,6 +15,7 @@ from models.milestone import Milestone
 from models.project import Project
 from models.task import Task
 from services.risk_analysis import run_project_risk_analysis
+from utils.helpers import sanitize_csv_cell
 
 
 def build_project_report_data(project_id: int) -> dict | None:
@@ -81,19 +82,19 @@ def export_project_csv(project_id: int) -> Path | None:
             r = risk_map.get(t.id, {})
             writer.writerow(
                 [
-                    t.task_code,
-                    t.title,
-                    t.status,
-                    t.priority,
-                    t.assignee.name if t.assignee else "Unassigned",
+                    sanitize_csv_cell(t.task_code),
+                    sanitize_csv_cell(t.title),
+                    sanitize_csv_cell(t.status),
+                    sanitize_csv_cell(t.priority),
+                    sanitize_csv_cell(t.assignee.name if t.assignee else "Unassigned"),
                     t.start_date.isoformat() if t.start_date else "",
                     t.due_date.isoformat() if t.due_date else "",
                     t.duration,
                     m.get("total_float", 0),
                     "Yes" if m.get("is_critical") else "No",
-                    r.get("level", "low"),
+                    sanitize_csv_cell(r.get("level", "low")),
                     r.get("score", 0),
-                    "; ".join(r.get("reasons", [])),
+                    sanitize_csv_cell("; ".join(r.get("reasons", []))),
                 ]
             )
     return out_path
