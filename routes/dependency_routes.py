@@ -206,17 +206,7 @@ def dependency_graph(project_id: int | None = None):
 
     selected_id = project_id or safe_int(request.args.get("project_id")) or projects[0].id
     project = db.get_or_404(Project, selected_id)
-    analysis = run_project_risk_analysis(project.id, persist=False, sync_blocks=False)
-    tasks = Task.query.filter_by(project_id=project.id).all()
-    deps = Dependency.query.filter_by(project_id=project.id).all()
-
-    graph_data = build_dependency_graph(
-        tasks=tasks,
-        dependencies=deps,
-        critical_ids=analysis["critical_path"].get("critical_task_ids", set()),
-        cycle_info=analysis["cycles"],
-        task_risk_map=analysis["task_risk_map"],
-    )
+    analysis, graph_data = _compute_project_graph_payload(project.id)
 
     return render_template(
         "dependencies/dependency_graph.html",
@@ -232,16 +222,7 @@ def dependency_graph(project_id: int | None = None):
 def api_project_graph(project_id: int):
     """Return JSON dependency graph payload for dependency_graph.js."""
     project = db.get_or_404(Project, project_id)
-    tasks = Task.query.filter_by(project_id=project.id).all()
-    deps = Dependency.query.filter_by(project_id=project.id).all()
-    analysis = run_project_risk_analysis(project.id, persist=False, sync_blocks=False)
-    graph = build_dependency_graph(
-        tasks=tasks,
-        dependencies=deps,
-        critical_ids=analysis["critical_path"].get("critical_task_ids", set()),
-        cycle_info=analysis["cycles"],
-        task_risk_map=analysis["task_risk_map"],
-    )
+    analysis, graph = _compute_project_graph_payload(project.id)
     graph["critical_path"] = analysis["critical_path"]["critical_path"]
     return jsonify(graph)
 
