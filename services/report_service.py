@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import json
+from xml.sax.saxutils import escape as xml_escape
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -37,6 +38,13 @@ def build_project_report_data(project_id: int) -> dict | None:
         "milestones": milestones,
         "analysis": analysis,
     }
+
+
+def sanitize_pdf_text(value) -> str:
+    """Escape XML-significant characters before ReportLab Paragraph rendering."""
+    if value is None:
+        return ""
+    return xml_escape(str(value))
 
 
 def _export_paths() -> tuple[Path, Path]:
