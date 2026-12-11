@@ -22,6 +22,46 @@ from utils.validators import validate_task_input
 task_bp = Blueprint("tasks", __name__)
 
 
+def _parse_task_post(fallback_status: str, fallback_priority: str):
+    title = request.form.get("title")
+    description = (request.form.get("description") or "").strip()
+    start_raw = request.form.get("start_date")
+    due_raw = request.form.get("due_date")
+    duration_raw = request.form.get("duration")
+    status = request.form.get("status") or fallback_status
+    priority = request.form.get("priority") or fallback_priority
+    assignee_id = safe_int(request.form.get("assignee_id"))
+    delay_days = max(0, safe_int(request.form.get("estimated_delay_days"), 0) or 0)
+    errors, parsed = validate_task_input(title, start_raw, due_raw, duration_raw, status, priority)
+    return errors, parsed, description, assignee_id, delay_days
+
+
+def _render_edit_task_form(task, projects, users, status_code: int = 200):
+    rendered = render_template(
+        "tasks/edit_task.html",
+        task=task,
+        projects=projects,
+        users=users,
+        statuses=VALID_TASK_STATUSES,
+        priorities=VALID_TASK_PRIORITIES,
+    )
+    return (rendered, status_code) if status_code != 200 else rendered
+
+
+def _sync_and_notify_unblocked(project_id: int, prefix_msg: str = "Task") -> dict:
+    sync_res = sync_project_block_statuses(project_id, commit=True)
+    for unblocked in sync_res["newly_unblocked"]:
+        if unblocked.assignee_id:
+            notify_user(
+                unblocked.assignee_id,
+                f"{prefix_msg}: '{unblocked.title}' is now unblocked and ready to start.",
+                category="dependency",
+                link_url=url_for("tasks.task_details", task_id=unblocked.id),
+            )
+    db.session.commit()
+    return sync_res
+
+
 @task_bp.route("/tasks")
 @login_required
 def list_tasks():
@@ -75,19 +115,7 @@ def add_task(project_id: int | None = None):
         proj_id = safe_int(request.form.get("project_id")) or selected_project_id
         project = db.get_or_404(Project, proj_id)
 
-        title = request.form.get("title")
-        description = (request.form.get("description") or "").strip()
-        start_raw = request.form.get("start_date")
-        due_raw = request.form.get("due_date")
-        duration_raw = request.form.get("duration")
-        status = request.form.get("status") or "waiting"
-        priority = request.form.get("priority") or "medium"
-        assignee_id = safe_int(request.form.get("assignee_id"))
-        delay_days = max(0, safe_int(request.form.get("estimated_delay_days"), 0) or 0)
-
-        errors, parsed = validate_task_input(
-            title, start_raw, due_raw, duration_raw, status, priority
-        )
+        errors, parsed, description, assignee_id, delay_days = _parse_task_post("waiting", "medium")
         if errors:
             for err in errors:
                 flash(err, "danger")
@@ -180,34 +208,12 @@ def edit_task(task_id: int):
     users = User.query.order_by(User.name).all()
 
     if request.method == "POST":
-        title = request.form.get("title")
-        description = (request.form.get("description") or "").strip()
-        start_raw = request.form.get("start_date")
-        due_raw = request.form.get("due_date")
-        duration_raw = request.form.get("duration")
-        status = request.form.get("status") or task.status
-        priority = request.form.get("priority") or task.priority
-        assignee_id = safe_int(request.form.get("assignee_id"))
-        delay_days = max(0, safe_int(request.form.get("estimated_delay_days"), 0) or 0)
         progress = max(0, min(100, safe_int(request.form.get("progress"), task.progress) or 0))
-
-        errors, parsed = validate_task_input(
-            title, start_raw, due_raw, duration_raw, status, priority
-        )
+        errors, parsed, description, assignee_id, delay_days = _parse_task_post(task.status, task.priority)
         if errors:
             for err in errors:
                 flash(err, "danger")
-            return (
-                render_template(
-                    "tasks/edit_task.html",
-                    task=task,
-                    projects=projects,
-                    users=users,
-                    statuses=VALID_TASK_STATUSES,
-                    priorities=VALID_TASK_PRIORITIES,
-                ),
-                400,
-            )
+            return _render_edit_task_form(task, projects, users, 400)
 
         task.title = parsed["title"]
         task.description = description
@@ -226,29 +232,13 @@ def edit_task(task_id: int):
 
         db.session.commit()
 
-        sync_res = sync_project_block_statuses(task.project_id, commit=True)
-        for unblocked in sync_res["newly_unblocked"]:
-            if unblocked.assignee_id:
-                notify_user(
-                    unblocked.assignee_id,
-                    f"Task '{unblocked.title}' is now unblocked and ready to start.",
-                    category="dependency",
-                    link_url=url_for("tasks.task_details", task_id=unblocked.id),
-                )
-        db.session.commit()
+        _sync_and_notify_unblocked(task.project_id, "Dependency update")
 
         run_project_risk_analysis(task.project_id, persist=True, sync_blocks=False, notify=True)
         flash(f"Saved updates to '{task.title}'.", "success")
         return redirect(url_for("tasks.task_details", task_id=task.id))
 
-    return render_template(
-        "tasks/edit_task.html",
-        task=task,
-        projects=projects,
-        users=users,
-        statuses=VALID_TASK_STATUSES,
-        priorities=VALID_TASK_PRIORITIES,
-    )
+    return _render_edit_task_form(task, projects, users)
 
 
 @task_bp.route("/tasks/<int:task_id>/status", methods=["POST"])
@@ -288,16 +278,7 @@ def update_task_status(task_id: int):
             task.actual_start_date = date.today()
     db.session.commit()
 
-    sync_res = sync_project_block_statuses(task.project_id, commit=True)
-    for unblocked in sync_res["newly_unblocked"]:
-        if unblocked.assignee_id:
-            notify_user(
-                unblocked.assignee_id,
-                f"Prerequisite completed: '{unblocked.title}' is now unblocked.",
-                category="dependency",
-                link_url=url_for("tasks.task_details", task_id=unblocked.id),
-            )
-    db.session.commit()
+    sync_res = _sync_and_notify_unblocked(task.project_id, "Prerequisite completed")
 
     run_project_risk_analysis(task.project_id, persist=True, sync_blocks=False)
 
