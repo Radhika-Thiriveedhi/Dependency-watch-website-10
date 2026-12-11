@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import json
+from xml.sax.saxutils import escape as xml_escape
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -37,6 +38,13 @@ def build_project_report_data(project_id: int) -> dict | None:
         "milestones": milestones,
         "analysis": analysis,
     }
+
+
+def sanitize_pdf_text(value) -> str:
+    """Escape XML-significant characters before ReportLab Paragraph rendering."""
+    if value is None:
+        return ""
+    return xml_escape(str(value))
 
 
 def _export_paths() -> tuple[Path, Path]:
@@ -266,7 +274,7 @@ def export_project_pdf(project_id: int) -> Path | None:
     schedule = analysis["schedule"]
 
     story = [
-        Paragraph(f"DependencyWatch Audit: {project.name} ({project.code})", title_style),
+        Paragraph(f"DependencyWatch Audit: {sanitize_pdf_text(project.name)} ({sanitize_pdf_text(project.code)})", title_style),
         Paragraph(
             f"Generated {data['generated_at']} &bull; Planned Deadline: {project.deadline.isoformat()} "
             f"&bull; Forecast Completion: {schedule['forecast_completion_date'] or '—'} "
@@ -331,7 +339,7 @@ def export_project_pdf(project_id: int) -> Path | None:
                 [
                     r["risk_level"].upper(),
                     r["risk_type"].replace("_", " ").title(),
-                    Paragraph(r["description"], body_style),
+                    Paragraph(sanitize_pdf_text(r["description"]), body_style),
                     f"{r['impact_score']:.0f}/100",
                 ]
             )
@@ -357,7 +365,7 @@ def export_project_pdf(project_id: int) -> Path | None:
     story.append(Paragraph("Critical Path Sequence", h2_style))
     cp_list = analysis["critical_path"]["critical_path"]
     if cp_list:
-        chain = " &rarr; ".join(f"{item['title']} ({item['duration']}d)" for item in cp_list)
+        chain = " &rarr; ".join(f"{sanitize_pdf_text(item['title'])} ({item['duration']}d)" for item in cp_list)
         story.append(Paragraph(chain, body_style))
     else:
         story.append(Paragraph("No critical path sequence computed.", body_style))
@@ -367,7 +375,7 @@ def export_project_pdf(project_id: int) -> Path | None:
         for cyc in analysis["cycles"]["cycles"]:
             story.append(
                 Paragraph(
-                    f"<font color='#9E2A2B'><b>Loop:</b></font> {cyc['description']}",
+                    f"<font color='#9E2A2B'><b>Loop:</b></font> {sanitize_pdf_text(cyc['description'])}",
                     body_style,
                 )
             )
