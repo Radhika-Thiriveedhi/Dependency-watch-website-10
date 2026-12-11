@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 from datetime import date
+from urllib.parse import urlparse
 
 from models.dependency import VALID_DEPENDENCY_TYPES
 from models.milestone import VALID_MILESTONE_STATUSES
@@ -158,3 +159,15 @@ def validate_milestone_input(
         "target_date": target_dt,
         "status": clean_status,
     }
+
+
+
+def is_safe_redirect_url(target: str | None) -> bool:
+    """Allow only single-slash relative in-app paths without scheme or backslash tricks."""
+    if not target or not isinstance(target, str):
+        return False
+    stripped = target.strip()
+    if not stripped.startswith("/") or stripped.startswith("//") or "\\" in stripped:
+        return False
+    parsed = urlparse(stripped)
+    return parsed.scheme == "" and parsed.netloc == ""

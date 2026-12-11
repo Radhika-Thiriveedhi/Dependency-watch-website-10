@@ -7,7 +7,7 @@ from flask_login import current_user, login_required, login_user, logout_user
 
 from extensions import db
 from models.user import VALID_ROLES, User
-from utils.validators import validate_email
+from utils.validators import is_safe_redirect_url, validate_email
 
 auth_bp = Blueprint("auth", __name__)
 
@@ -37,7 +37,7 @@ def login():
         login_user(user, remember=remember)
         flash(f"Welcome back, {user.name}.", "success")
         next_page = request.args.get("next")
-        if next_page and next_page.startswith("/"):
+        if is_safe_redirect_url(next_page):
             return redirect(next_page)
         return redirect(url_for("dashboard.dashboard"))
 
