@@ -24,6 +24,33 @@ from utils.validators import validate_dependency_input
 dependency_bp = Blueprint("dependencies", __name__)
 
 
+def _render_add_dependency_form(projects, project, tasks, form_data, status_code: int = 200):
+    rendered = render_template(
+        "dependencies/add_dependency.html",
+        projects=projects,
+        selected_project=project,
+        tasks=tasks,
+        dependency_types=VALID_DEPENDENCY_TYPES,
+        type_labels=DEPENDENCY_TYPE_LABELS,
+        form_data=form_data,
+    )
+    return (rendered, status_code) if status_code != 200 else rendered
+
+
+def _compute_project_graph_payload(project_id: int) -> tuple[dict, dict]:
+    tasks = Task.query.filter_by(project_id=project_id).all()
+    deps = Dependency.query.filter_by(project_id=project_id).all()
+    analysis = run_project_risk_analysis(project_id, persist=False, sync_blocks=False)
+    graph = build_dependency_graph(
+        tasks=tasks,
+        dependencies=deps,
+        critical_ids=analysis["critical_path"].get("critical_task_ids", set()),
+        cycle_info=analysis["cycles"],
+        task_risk_map=analysis["task_risk_map"],
+    )
+    return analysis, graph
+
+
 @dependency_bp.route("/dependencies")
 @dependency_bp.route("/projects/<int:project_id>/dependencies")
 @login_required
@@ -103,18 +130,7 @@ def add_dependency(project_id: int | None = None):
         if errors:
             for err in errors:
                 flash(err, "danger")
-            return (
-                render_template(
-                    "dependencies/add_dependency.html",
-                    projects=projects,
-                    selected_project=project,
-                    tasks=tasks,
-                    dependency_types=VALID_DEPENDENCY_TYPES,
-                    type_labels=DEPENDENCY_TYPE_LABELS,
-                    form_data=request.form,
-                ),
-                400,
-            )
+            return _render_add_dependency_form(projects, project, tasks, request.form, 400)
 
         dep, err_msg = create_dependency(
             project_id=project.id,
@@ -127,18 +143,7 @@ def add_dependency(project_id: int | None = None):
         )
         if err_msg:
             flash(err_msg, "danger")
-            return (
-                render_template(
-                    "dependencies/add_dependency.html",
-                    projects=projects,
-                    selected_project=project,
-                    tasks=tasks,
-                    dependency_types=VALID_DEPENDENCY_TYPES,
-                    type_labels=DEPENDENCY_TYPE_LABELS,
-                    form_data=request.form,
-                ),
-                400,
-            )
+            return _render_add_dependency_form(projects, project, tasks, request.form, 400)
 
         run_project_risk_analysis(project.id, persist=True, sync_blocks=True, notify=True)
         flash(
@@ -147,15 +152,7 @@ def add_dependency(project_id: int | None = None):
         )
         return redirect(url_for("dependencies.dependency_graph", project_id=project.id))
 
-    return render_template(
-        "dependencies/add_dependency.html",
-        projects=projects,
-        selected_project=project,
-        tasks=tasks,
-        dependency_types=VALID_DEPENDENCY_TYPES,
-        type_labels=DEPENDENCY_TYPE_LABELS,
-        form_data={"dependency_type": "FS", "lag_days": 0},
-    )
+    return _render_add_dependency_form(projects, project, tasks, {"dependency_type": "FS", "lag_days": 0})
 
 
 @dependency_bp.route("/dependencies/<int:dep_id>")
@@ -209,17 +206,7 @@ def dependency_graph(project_id: int | None = None):
 
     selected_id = project_id or safe_int(request.args.get("project_id")) or projects[0].id
     project = db.get_or_404(Project, selected_id)
-    analysis = run_project_risk_analysis(project.id, persist=False, sync_blocks=False)
-    tasks = Task.query.filter_by(project_id=project.id).all()
-    deps = Dependency.query.filter_by(project_id=project.id).all()
-
-    graph_data = build_dependency_graph(
-        tasks=tasks,
-        dependencies=deps,
-        critical_ids=analysis["critical_path"].get("critical_task_ids", set()),
-        cycle_info=analysis["cycles"],
-        task_risk_map=analysis["task_risk_map"],
-    )
+    analysis, graph_data = _compute_project_graph_payload(project.id)
 
     return render_template(
         "dependencies/dependency_graph.html",
@@ -235,16 +222,7 @@ def dependency_graph(project_id: int | None = None):
 def api_project_graph(project_id: int):
     """Return JSON dependency graph payload for dependency_graph.js."""
     project = db.get_or_404(Project, project_id)
-    tasks = Task.query.filter_by(project_id=project.id).all()
-    deps = Dependency.query.filter_by(project_id=project.id).all()
-    analysis = run_project_risk_analysis(project.id, persist=False, sync_blocks=False)
-    graph = build_dependency_graph(
-        tasks=tasks,
-        dependencies=deps,
-        critical_ids=analysis["critical_path"].get("critical_task_ids", set()),
-        cycle_info=analysis["cycles"],
-        task_risk_map=analysis["task_risk_map"],
-    )
+    analysis, graph = _compute_project_graph_payload(project.id)
     graph["critical_path"] = analysis["critical_path"]["critical_path"]
     return jsonify(graph)
 
