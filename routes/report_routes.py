@@ -18,6 +18,18 @@ from utils.helpers import safe_int
 report_bp = Blueprint("reports", __name__)
 
 
+def _render_report_view(template_name: str, project_id: int | None):
+    projects = Project.query.order_by(Project.name).all()
+    if not projects:
+        flash("Create a project first to view or export reports.", "warning")
+        return redirect(url_for("projects.add_project"))
+    target_id = project_id or safe_int(request.args.get("project_id")) or projects[0].id
+    report_data = build_project_report_data(target_id)
+    if not report_data:
+        abort(404)
+    return render_template(template_name, projects=projects, **report_data)
+
+
 def _resolve_target_project() -> tuple[list[Project], Project | None]:
     projects = Project.query.order_by(Project.name).all()
     if not projects:
@@ -35,21 +47,7 @@ def _resolve_target_project() -> tuple[list[Project], Project | None]:
 @login_required
 def project_report(project_id: int | None = None):
     """Printable project execution, schedule, and critical path report."""
-    projects = Project.query.order_by(Project.name).all()
-    if not projects:
-        flash("Create a project first to view reports.", "warning")
-        return redirect(url_for("projects.add_project"))
-
-    target_id = project_id or safe_int(request.args.get("project_id")) or projects[0].id
-    report_data = build_project_report_data(target_id)
-    if not report_data:
-        abort(404)
-
-    return render_template(
-        "reports/project_report.html",
-        projects=projects,
-        **report_data,
-    )
+    return _render_report_view("reports/project_report.html", project_id)
 
 
 @report_bp.route("/reports/risks")
@@ -57,21 +55,7 @@ def project_report(project_id: int | None = None):
 @login_required
 def risk_report(project_id: int | None = None):
     """Detailed dependency risk, bottleneck, and cycle audit report."""
-    projects = Project.query.order_by(Project.name).all()
-    if not projects:
-        flash("Create a project first to view risk reports.", "warning")
-        return redirect(url_for("projects.add_project"))
-
-    target_id = project_id or safe_int(request.args.get("project_id")) or projects[0].id
-    report_data = build_project_report_data(target_id)
-    if not report_data:
-        abort(404)
-
-    return render_template(
-        "reports/risk_report.html",
-        projects=projects,
-        **report_data,
-    )
+    return _render_report_view("reports/risk_report.html", project_id)
 
 
 @report_bp.route("/reports/export")
@@ -79,21 +63,7 @@ def risk_report(project_id: int | None = None):
 @login_required
 def export_report(project_id: int | None = None):
     """Export center offering PDF, CSV, JSON, and PNG Risk Chart downloads."""
-    projects = Project.query.order_by(Project.name).all()
-    if not projects:
-        flash("Create a project first before exporting reports.", "warning")
-        return redirect(url_for("projects.add_project"))
-
-    target_id = project_id or safe_int(request.args.get("project_id")) or projects[0].id
-    report_data = build_project_report_data(target_id)
-    if not report_data:
-        abort(404)
-
-    return render_template(
-        "reports/export_report.html",
-        projects=projects,
-        **report_data,
-    )
+    return _render_report_view("reports/export_report.html", project_id)
 
 
 @report_bp.route("/reports/download/<int:project_id>/<string:fmt>")
