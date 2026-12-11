@@ -88,3 +88,13 @@ def test_duplicate_email_rejected(client):
     dup = client.post("/register", data=payload)
     assert dup.status_code == 400
     assert b"already exists" in dup.data
+
+
+
+def test_security_response_headers_present(client):
+    resp = client.get("/")
+    assert resp.status_code == 200
+    assert resp.headers.get("X-Content-Type-Options") == "nosniff"
+    assert resp.headers.get("X-Frame-Options") == "SAMEORIGIN"
+    assert resp.headers.get("Cross-Origin-Opener-Policy") == "same-origin"
+    assert "geolocation=()" in (resp.headers.get("Permissions-Policy") or "")
