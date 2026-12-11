@@ -2,15 +2,16 @@
 
 from __future__ import annotations
 
-from datetime import date, datetime, timezone
+from datetime import date
 
 from extensions import db
+from models.mixins import MutableTimestampMixin
 
 VALID_TASK_STATUSES = ("waiting", "in_progress", "blocked", "completed")
 VALID_TASK_PRIORITIES = ("low", "medium", "high", "critical")
 
 
-class Task(db.Model):
+class Task(MutableTimestampMixin, db.Model):
     """Individual deliverable task linked via dependencies within a project."""
 
     __tablename__ = "tasks"
@@ -33,15 +34,7 @@ class Task(db.Model):
     assignee_id = db.Column(
         db.Integer, db.ForeignKey("users.id", ondelete="SET NULL"), nullable=True
     )
-    created_at = db.Column(
-        db.DateTime, nullable=False, default=lambda: datetime.now(timezone.utc)
-    )
-    updated_at = db.Column(
-        db.DateTime,
-        nullable=False,
-        default=lambda: datetime.now(timezone.utc),
-        onupdate=lambda: datetime.now(timezone.utc),
-    )
+
 
     project = db.relationship("Project", back_populates="tasks")
     assignee = db.relationship(

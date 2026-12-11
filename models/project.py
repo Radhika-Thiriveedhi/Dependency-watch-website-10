@@ -2,14 +2,15 @@
 
 from __future__ import annotations
 
-from datetime import date, datetime, timezone
+from datetime import date
 
 from extensions import db
+from models.mixins import MutableTimestampMixin
 
 VALID_PROJECT_STATUSES = ("active", "at_risk", "completed", "on_hold")
 
 
-class Project(db.Model):
+class Project(MutableTimestampMixin, db.Model):
     """Top-level project container owning tasks, dependencies, and milestones."""
 
     __tablename__ = "projects"
@@ -24,15 +25,7 @@ class Project(db.Model):
     owner_id = db.Column(
         db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False
     )
-    created_at = db.Column(
-        db.DateTime, nullable=False, default=lambda: datetime.now(timezone.utc)
-    )
-    updated_at = db.Column(
-        db.DateTime,
-        nullable=False,
-        default=lambda: datetime.now(timezone.utc),
-        onupdate=lambda: datetime.now(timezone.utc),
-    )
+
 
     owner = db.relationship("User", back_populates="owned_projects", foreign_keys=[owner_id])
     tasks = db.relationship(
