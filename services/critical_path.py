@@ -186,3 +186,9 @@ def compute_critical_path(
         "critical_path": critical_path,
         "task_metrics": task_metrics,
     }
+
+
+
+def extract_zero_float_titles(cpm_result: dict) -> list[str]:
+    """Return ordered list of titles along the computed critical path."""
+    return [item["title"] for item in cpm_result.get("critical_path", []) if item.get("title")]
