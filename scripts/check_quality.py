@@ -46,6 +46,11 @@ def run_quality_checks() -> list[str]:
     return failures
 
 
+def check_macros_exist() -> bool:
+    """Confirm shared Jinja2 macros file exists under templates/_macros.html."""
+    return (ROOT / "templates" / "_macros.html").is_file()
+
+
 if __name__ == "__main__":
     issues = run_quality_checks()
     if issues:
