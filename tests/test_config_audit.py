@@ -9,3 +9,10 @@ def test_audit_environment_config_detects_weak_dev_settings():
     warnings = audit_environment_config({"SECRET_KEY": "dw-dev-warm-pine-key-change-in-prod", "DEBUG": True})
     assert len(warnings) >= 2
     assert is_production_hardened({"SECRET_KEY": "dw-dev-warm-pine-key-change-in-prod", "DEBUG": True}) is False
+
+
+
+def test_audit_environment_config_passes_hardened_prod():
+    prod = {"TESTING": False, "DEBUG": False, "WTF_CSRF_ENABLED": True, "SECRET_KEY": "x" * 32}
+    assert audit_environment_config(prod) == []
+    assert is_production_hardened(prod) is True
