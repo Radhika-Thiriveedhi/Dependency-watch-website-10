@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import date, timedelta
 
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask import Blueprint, flash, jsonify, redirect, render_template, request, url_for
 from flask_login import login_required
 
 from extensions import db
@@ -134,3 +134,16 @@ def delete_milestone(milestone_id: int):
     db.session.commit()
     flash(f"Milestone '{title}' deleted.", "info")
     return redirect(url_for("milestones.list_milestones", project_id=project_id))
+
+
+
+@milestone_bp.route("/api/milestones")
+@login_required
+def api_list_milestones():
+    """Return serialized milestone list optionally filtered by project_id."""
+    project_id = safe_int(request.args.get("project_id"))
+    q = Milestone.query
+    if project_id:
+        q = q.filter_by(project_id=project_id)
+    rows = q.order_by(Milestone.target_date.asc(), Milestone.id.asc()).all()
+    return jsonify({"count": len(rows), "milestones": [m.to_dict() for m in rows]})
