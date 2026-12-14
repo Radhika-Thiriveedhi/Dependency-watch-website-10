@@ -47,13 +47,13 @@
 {% macro task_status_select(task, statuses, reload_on_change=false) -%}
   <select class="status-select-inline js-task-status-select" data-task-id="{{ task.id }}"{% if reload_on_change %} data-reload-on-change="true"{% endif %}>
     {% for s in statuses %}
-      <option value="{{ s }}" {% if task.status == s %}selected{% endif %}>{{ status_label(s) }}</option>
+      <option value="{{ s }}" {% if task.status == s %}selected{% endif %}>{{ s|replace('_', ' ')|title }}</option>
     {% endfor %}
   </select>
 {%- endmacro %}
 
 {% macro priority_badge(priority) -%}
-  <span class="badge badge-{% if priority == 'critical' %}critical{% elif priority == 'high' %}high{% elif priority == 'medium' %}medium{% else %}neutral{% endif %}">{{ priority_label(priority) }}</span>
+  <span class="badge badge-{% if priority == 'critical' %}critical{% elif priority == 'high' %}high{% elif priority == 'medium' %}medium{% else %}neutral{% endif %}">{{ (priority or 'medium')|trim|title }}</span>
 {%- endmacro %}
 
 {% macro impact_slip_cell(d, suffix='d slip') -%}
