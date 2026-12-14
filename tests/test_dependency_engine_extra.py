@@ -15,3 +15,15 @@ def test_task_payload_base_and_type_counts(seeded_app):
         deps = Dependency.query.filter_by(project_id=proj.id).all()
         counts = summarize_dependency_types(deps)
         assert sum(counts.values()) == len(deps)
+
+
+
+def test_api_dependency_detail_endpoint(seeded_client, seeded_app):
+    from tests.conftest import login_as
+
+    login_as(seeded_client, "maya.lin@dependencywatch.local")
+    with seeded_app.app_context():
+        did = Dependency.query.first().id
+    res = seeded_client.get(f"/api/dependencies/{did}")
+    assert res.status_code == 200
+    assert "is_blocking" in res.get_json()
