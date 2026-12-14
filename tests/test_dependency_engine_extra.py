@@ -27,3 +27,9 @@ def test_api_dependency_detail_endpoint(seeded_client, seeded_app):
     res = seeded_client.get(f"/api/dependencies/{did}")
     assert res.status_code == 200
     assert "is_blocking" in res.get_json()
+
+
+def test_summarize_dependency_types_empty():
+    from services.dependency_engine import summarize_dependency_types
+
+    assert summarize_dependency_types([]) == {'FS': 0, 'SS': 0, 'FF': 0, 'SF': 0}
