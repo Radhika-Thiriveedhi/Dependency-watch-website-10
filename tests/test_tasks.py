@@ -11,30 +11,14 @@ from extensions import db
 from models import Dependency, Project, Task, User
 
 
+from tests.conftest import create_user_project_env
+
+
 @pytest.fixture
 def task_env():
-    application = create_app("testing")
+    application, client, uid, pid = create_user_project_env("Rohan", "rohan@test.local", "Website Dev", "WEB")
     with application.app_context():
-        db.create_all()
-        user = User(name="Rohan", email="rohan@test.local", role="manager")
-        user.set_password("Secret123!")
-        db.session.add(user)
-        db.session.flush()
-
-        today = date.today()
-        proj = Project(
-            name="Website Dev",
-            code="WEB",
-            start_date=today,
-            deadline=today + timedelta(days=14),
-            owner_id=user.id,
-        )
-        db.session.add(proj)
-        db.session.commit()
-
-        client = application.test_client()
-        client.post("/login", data={"email": "rohan@test.local", "password": "Secret123!"})
-        yield client, application, proj.id, user.id
+        yield client, application, pid, uid
         db.session.remove()
         db.drop_all()
 

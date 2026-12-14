@@ -11,36 +11,21 @@ from extensions import db
 from models import Dependency, Project, Task, User
 
 
+from tests.conftest import create_user_project_env
+
+
 @pytest.fixture
 def dep_env():
-    application = create_app("testing")
+    application, client, _uid, pid = create_user_project_env("Elena", "elena@test.local", "Core API", "API")
     with application.app_context():
-        db.create_all()
-        user = User(name="Elena", email="elena@test.local", role="manager")
-        user.set_password("Secret123!")
-        db.session.add(user)
-        db.session.flush()
-
         today = date.today()
-        proj = Project(
-            name="Core API",
-            code="API",
-            start_date=today,
-            deadline=today + timedelta(days=12),
-            owner_id=user.id,
-        )
-        db.session.add(proj)
-        db.session.flush()
-
-        t1 = Task(project_id=proj.id, title="Task A", start_date=today, due_date=today + timedelta(days=2), duration=3)
-        t2 = Task(project_id=proj.id, title="Task B", start_date=today + timedelta(days=3), due_date=today + timedelta(days=5), duration=3)
-        t3 = Task(project_id=proj.id, title="Task C", start_date=today + timedelta(days=6), due_date=today + timedelta(days=8), duration=3)
-        db.session.add_all([t1, t2, t3])
+        tasks = [
+            Task(project_id=pid, title=f"Task {ch}", start_date=today + timedelta(days=i * 3), due_date=today + timedelta(days=i * 3 + 2), duration=3)
+            for i, ch in enumerate(("A", "B", "C"))
+        ]
+        db.session.add_all(tasks)
         db.session.commit()
-
-        client = application.test_client()
-        client.post("/login", data={"email": "elena@test.local", "password": "Secret123!"})
-        yield client, application, proj.id, (t1.id, t2.id, t3.id)
+        yield client, application, pid, tuple(t.id for t in tasks)
         db.session.remove()
         db.drop_all()
 
