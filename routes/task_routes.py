@@ -366,3 +366,19 @@ def api_task_detail(task_id: int):
     """Return task metadata JSON payload."""
     task = db.get_or_404(Task, task_id)
     return jsonify(task.to_dict())
+
+
+
+@task_bp.route("/api/tasks/overdue-radar")
+@login_required
+def api_overdue_radar():
+    """Return overdue unfinished deliverables ranked descending by schedule slip."""
+    from services.schedule_analysis import list_overdue_tasks_priority
+
+    project_id = safe_int(request.args.get("project_id"))
+    limit = safe_int(request.args.get("limit"), 10) or 10
+    query = Task.query
+    if project_id:
+        query = query.filter_by(project_id=project_id)
+    ranked = list_overdue_tasks_priority(query.all(), limit=limit)
+    return jsonify({"count": len(ranked), "tasks": ranked})
