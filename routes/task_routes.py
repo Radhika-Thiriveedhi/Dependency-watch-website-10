@@ -338,3 +338,22 @@ def task_board(project_id: int | None = None):
         projects=projects,
         selected_project_id=selected_project_id,
     )
+
+
+
+@task_bp.route("/api/tasks/filter")
+@login_required
+def api_filter_tasks():
+    """Return tasks filtered by optional project_id, status, and priority."""
+    project_id = safe_int(request.args.get("project_id"))
+    status_q = (request.args.get("status") or "").strip().lower()
+    priority_q = (request.args.get("priority") or "").strip().lower()
+    q = Task.query
+    if project_id:
+        q = q.filter_by(project_id=project_id)
+    if status_q and status_q in VALID_TASK_STATUSES:
+        q = q.filter_by(status=status_q)
+    if priority_q and priority_q in VALID_TASK_PRIORITIES:
+        q = q.filter_by(priority=priority_q)
+    rows = q.order_by(Task.due_date.asc(), Task.id.asc()).all()
+    return jsonify({"count": len(rows), "tasks": [t.to_dict() for t in rows]})
