@@ -434,3 +434,18 @@ def rank_top_risk_projects(project_summaries: list[dict], limit: int = 5) -> lis
     """Sort project summaries ascending by health score (highest exposure first)."""
     capped = max(1, min(int(limit), 25))
     return sorted(project_summaries, key=lambda x: int(x.get("health_score", 100)))[:capped]
+
+
+
+def classify_health_grade(health_score: int | float) -> str:
+    """Map numeric health score (0-100) into an executive letter grade (A-F)."""
+    score = float(health_score)
+    if score >= 90:
+        return "A"
+    if score >= 75:
+        return "B"
+    if score >= 60:
+        return "C"
+    if score >= 45:
+        return "D"
+    return "F"
