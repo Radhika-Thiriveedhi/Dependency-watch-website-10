@@ -169,3 +169,22 @@ def summarize_project_float_buffers(cpm_result: dict) -> dict:
     buffered = max(0, len(metrics) - critical)
     max_float = max((int(m.get("total_float", 0)) for m in metrics.values()), default=0)
     return {"critical_count": critical, "buffered_count": buffered, "max_float_days": max_float}
+
+
+
+def build_milestone_readiness_scoreboard(milestones: list) -> dict:
+    """Compute delivery readiness breakdown and completion percentage across milestones."""
+    total = len(milestones)
+    if total == 0:
+        return {"total": 0, "achieved": 0, "at_risk": 0, "missed": 0, "readiness_pct": 100}
+    achieved = sum(1 for m in milestones if m.status == "achieved")
+    at_risk = sum(1 for m in milestones if m.status == "at_risk")
+    missed = sum(1 for m in milestones if m.status == "missed")
+    readiness = round((achieved / total) * 100)
+    return {
+        "total": total,
+        "achieved": achieved,
+        "at_risk": at_risk,
+        "missed": missed,
+        "readiness_pct": readiness,
+    }
