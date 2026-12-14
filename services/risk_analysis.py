@@ -427,3 +427,10 @@ def build_portfolio_risk_digest(project_analyses: list[dict]) -> dict:
         "critical_risks": sum(int(item.get("critical_count", 0)) for item in project_analyses),
         "blocked_total": sum(len(item.get("blocked_tasks", [])) for item in project_analyses),
     }
+
+
+
+def rank_top_risk_projects(project_summaries: list[dict], limit: int = 5) -> list[dict]:
+    """Sort project summaries ascending by health score (highest exposure first)."""
+    capped = max(1, min(int(limit), 25))
+    return sorted(project_summaries, key=lambda x: int(x.get("health_score", 100)))[:capped]
