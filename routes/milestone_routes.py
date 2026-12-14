@@ -156,3 +156,20 @@ def api_milestone_detail(milestone_id: int):
     """Return single milestone payload."""
     milestone = db.get_or_404(Milestone, milestone_id)
     return jsonify(milestone.to_dict())
+
+
+
+@milestone_bp.route("/api/milestones/readiness")
+@login_required
+def api_milestone_readiness():
+    """Return aggregate milestone readiness metrics filtered optionally by project_id."""
+    from services.schedule_analysis import build_milestone_readiness_scoreboard
+
+    project_id = safe_int(request.args.get("project_id"))
+    query = Milestone.query
+    if project_id:
+        query = query.filter_by(project_id=project_id)
+    rows = query.all()
+    payload = build_milestone_readiness_scoreboard(rows)
+    payload["project_id"] = project_id
+    return jsonify(payload)
