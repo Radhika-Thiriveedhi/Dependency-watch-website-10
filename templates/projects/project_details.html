@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from '_macros.html' import cycle_warning_box, priority_badge, task_status_select %}
 {% block title %}{{ project.name }}{% endblock %}
 {% block breadcrumb %}Projects / {{ project.name }}{% endblock %}
 
@@ -24,15 +25,7 @@
 </div>
 
 {% if analysis.cycles.has_cycle %}
-<div class="cycle-banner">
-  <strong>Circular Dependency Detected:</strong>
-  {% for cyc in analysis.cycles.cycles %}
-    <div class="mono" style="margin-top:4px;">{{ cyc.description }}</div>
-  {% endfor %}
-  <div style="margin-top:8px;">
-    <a href="{{ url_for('dependencies.list_dependencies', project_id=project.id) }}" class="btn btn-danger btn-sm">Inspect &amp; Break Loop</a>
-  </div>
-</div>
+  {{ cycle_warning_box('Circular Dependency Detected:', analysis.cycles.cycles, url_for('dependencies.list_dependencies', project_id=project.id)) }}
 {% endif %}
 
 <div class="kpi-grid">
@@ -117,14 +110,8 @@
             <a href="{{ url_for('tasks.task_details', task_id=t.id) }}"><strong>{{ t.title }}</strong></a>
             <div class="text-muted" style="font-size:12px;">{{ t.assignee.name if t.assignee else 'Unassigned' }} &bull; {{ t.duration }}d</div>
           </td>
-          <td>
-            <select class="status-select-inline js-task-status-select" data-task-id="{{ t.id }}" data-reload-on-change="true">
-              {% for s in ['waiting', 'in_progress', 'blocked', 'completed'] %}
-                <option value="{{ s }}" {% if t.status == s %}selected{% endif %}>{{ status_label(s) }}</option>
-              {% endfor %}
-            </select>
-          </td>
-          <td><span class="badge badge-{% if t.priority == 'critical' %}critical{% elif t.priority == 'high' %}high{% elif t.priority == 'medium' %}medium{% else %}neutral{% endif %}">{{ priority_label(t.priority) }}</span></td>
+          <td>{{ task_status_select(t, ['waiting', 'in_progress', 'blocked', 'completed'], reload_on_change=true) }}</td>
+          <td>{{ priority_badge(t.priority) }}</td>
           <td>
             {{ format_date_human(t.due_date) }}
             <div class="text-muted" style="font-size:12px;">{{ format_relative_due(t.due_date, t.status) }}</div>
