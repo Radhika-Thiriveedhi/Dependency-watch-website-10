@@ -126,6 +126,8 @@ def validate_dependency_input(
     except (TypeError, ValueError):
         lag_days = 0
         errors.append("Lag days must be an integer.")
+    if lag_days < -30 or lag_days > 180:
+        errors.append("Lag days must stay between -30 and 180.")
 
     return errors, {
         "predecessor_task_id": predecessor_id,
