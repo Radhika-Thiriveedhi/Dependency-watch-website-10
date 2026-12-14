@@ -28,3 +28,11 @@ def test_dependency_and_milestone_validation_bounds():
 
     bad_m, _ = validate_milestone_input("X", "bad-date", "fake")
     assert len(bad_m) == 3
+
+
+def test_validate_email_edge_cases():
+    from utils.validators import validate_email
+
+    assert validate_email('lead@dependencywatch.local') is True
+    assert validate_email('missing-at.local') is False
+    assert validate_email('') is False
