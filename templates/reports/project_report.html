@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from '_macros.html' import cycle_warning_box, project_filter_select %}
 {% block title %}Project Report — {{ project.name }}{% endblock %}
 {% block breadcrumb %}Reports / Project Summary{% endblock %}
 
@@ -9,13 +10,7 @@
     <p class="page-subtitle">Generated {{ generated_at }} &bull; {{ project.name }}</p>
   </div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-    <form method="GET" action="{{ url_for('reports.project_report') }}">
-      <select name="project_id" class="form-select" onchange="this.form.submit()">
-        {% for p in projects %}
-          <option value="{{ p.id }}" {% if p.id == project.id %}selected{% endif %}>{{ p.code }} — {{ p.name }}</option>
-        {% endfor %}
-      </select>
-    </form>
+    {{ project_filter_select(projects, project.id, url_for('reports.project_report'), code_prefix=true) }}
     <a href="{{ url_for('reports.risk_report', project_id=project.id) }}" class="btn btn-secondary btn-sm">Risk Audit</a>
     <a href="{{ url_for('reports.export_report', project_id=project.id) }}" class="btn btn-primary btn-sm">Download Exports</a>
     <button type="button" onclick="window.print()" class="btn btn-secondary btn-sm">Print</button>
