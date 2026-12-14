@@ -357,3 +357,12 @@ def api_filter_tasks():
         q = q.filter_by(priority=priority_q)
     rows = q.order_by(Task.due_date.asc(), Task.id.asc()).all()
     return jsonify({"count": len(rows), "tasks": [t.to_dict() for t in rows]})
+
+
+
+@task_bp.route("/api/tasks/<int:task_id>")
+@login_required
+def api_task_detail(task_id: int):
+    """Return task metadata JSON payload."""
+    task = db.get_or_404(Task, task_id)
+    return jsonify(task.to_dict())
