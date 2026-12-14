@@ -21,3 +21,4 @@ pytest -v
 - Covered `test/config-hardened-csrf-check` in `tests/test_config_audit.py`.
 - Covered `test/templates-macro-isolation` in `tests/test_templates_render.py`.
 - Covered `test/rbac-manager-projects-access` in `tests/test_rbac_and_ownership.py`.
+- Covered `test/schedule-float-empty-cpm` in `tests/test_schedule_and_cpm.py`.
