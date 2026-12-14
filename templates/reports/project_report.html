@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from '_macros.html' import cycle_warning_box, project_filter_select %}
+{% from '_macros.html' import cycle_warning_box, project_filter_select, table_head %}
 {% block title %}Project Report — {{ project.name }}{% endblock %}
 {% block breadcrumb %}Reports / Project Summary{% endblock %}
 
@@ -46,17 +46,7 @@
   </div>
   <div class="table-wrap">
     <table class="data-table">
-      <thead>
-        <tr>
-          <th>Code</th>
-          <th>Task</th>
-          <th>Status</th>
-          <th>Start</th>
-          <th>Due</th>
-          <th>Float</th>
-          <th>Risk Score</th>
-        </tr>
-      </thead>
+      {{ table_head(['Code', 'Task', 'Status', 'Start', 'Due', 'Float', 'Risk Score']) }}
       <tbody>
         {% for t in tasks %}
         {% set m = analysis.critical_path.task_metrics.get(t.id, {}) %}
