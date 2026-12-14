@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from '_macros.html' import cycle_warning_box, priority_badge, task_due_cell, task_status_select %}
+{% from '_macros.html' import cycle_warning_box, priority_badge, table_head, task_due_cell, task_status_select %}
 {% block title %}{{ project.name }}{% endblock %}
 {% block breadcrumb %}Projects / {{ project.name }}{% endblock %}
 
@@ -88,18 +88,7 @@
   {% if tasks %}
   <div class="table-wrap">
     <table class="data-table">
-      <thead>
-        <tr>
-          <th>Code</th>
-          <th>Task</th>
-          <th>Status</th>
-          <th>Priority</th>
-          <th>Due Date</th>
-          <th>Float</th>
-          <th>Risk</th>
-          <th>Impact</th>
-        </tr>
-      </thead>
+      {{ table_head(['Code', 'Task', 'Status', 'Priority', 'Due Date', 'Float', 'Risk', 'Impact']) }}
       <tbody>
         {% for t in tasks %}
         {% set metric = analysis.critical_path.task_metrics.get(t.id, {}) %}

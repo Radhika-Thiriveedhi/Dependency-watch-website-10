@@ -100,3 +100,12 @@
     </table>
   </div>
 {%- endmacro %}
+
+
+{% macro table_head(columns) -%}
+  <thead>
+    <tr>
+      {% for col in columns %}<th>{{ col }}</th>{% endfor %}
+    </tr>
+  </thead>
+{%- endmacro %}
