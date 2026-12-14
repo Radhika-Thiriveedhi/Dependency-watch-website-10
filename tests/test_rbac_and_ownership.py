@@ -52,3 +52,8 @@ def test_owner_can_edit_own_project_even_without_manager_role(seeded_client, see
     login_as(seeded_client, "elena.rossi@dependencywatch.local")
     res = seeded_client.get(f"/projects/{pid}/edit")
     assert res.status_code == 200
+
+
+def test_manager_can_access_add_project_form(seeded_client):
+    login_as(seeded_client, 'maya.lin@dependencywatch.local')
+    assert seeded_client.get('/projects/add').status_code == 200
