@@ -173,3 +173,20 @@ def is_safe_redirect_url(target: str | None) -> bool:
         return False
     parsed = urlparse(stripped)
     return parsed.scheme == "" and parsed.netloc == ""
+
+
+
+def validate_lag_window(lag_days: int) -> bool:
+    """Return True when lag_days sits within the supported [-30, 180] range."""
+    try:
+        num = int(lag_days)
+    except (TypeError, ValueError):
+        return False
+    return -30 <= num <= 180
+
+
+
+def is_valid_project_code(code: str | None) -> bool:
+    """Verify project codes contain 2 to 12 uppercase alphanumeric characters."""
+    clean = (code or "").strip()
+    return bool(re.match(r"^[A-Z0-9]{2,12}$", clean))
