@@ -10,7 +10,7 @@ from models.milestone import Milestone
 from models.notification import Notification
 from models.project import Project
 from models.task import Task
-from services.notification_service import mark_all_read, mark_notification_read
+from services.notification_service import mark_all_read, mark_notification_read, summarize_user_notifications
 from services.risk_analysis import analyze_project_risks, build_portfolio_risk_digest
 
 dashboard_bp = Blueprint("dashboard", __name__)
@@ -170,3 +170,11 @@ def api_portfolio_summary():
         }
     )
     return jsonify(digest)
+
+
+
+@dashboard_bp.route("/api/notifications/summary")
+@login_required
+def api_notifications_summary():
+    """Expose authenticated unread and category breakdown for the current user."""
+    return jsonify(summarize_user_notifications(current_user.id))
