@@ -32,3 +32,11 @@ def test_date_helpers_and_status_rank_utilities():
     assert risk_level_rank("critical") > risk_level_rank("low")
     assert status_label("in_progress") == "In Progress"
     assert priority_label(None) == "Medium"
+
+
+def test_safe_int_edge_inputs():
+    from utils.helpers import safe_int
+
+    assert safe_int('42') == 42
+    assert safe_int('abc', default=9) == 9
+    assert safe_int('', default=None) is None
