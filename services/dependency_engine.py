@@ -299,3 +299,13 @@ def build_dependency_graph(
         "has_cycle": cycle_info.get("has_cycle", False),
         "cycles": cycle_info.get("cycles", []),
     }
+
+
+
+def summarize_dependency_types(dependencies: list[Dependency]) -> dict[str, int]:
+    """Count dependencies grouped by link type (FS, SS, FF, SF)."""
+    counts = {"FS": 0, "SS": 0, "FF": 0, "SF": 0}
+    for dep in dependencies:
+        key = (dep.dependency_type or "FS").upper()
+        counts[key] = counts.get(key, 0) + 1
+    return counts
