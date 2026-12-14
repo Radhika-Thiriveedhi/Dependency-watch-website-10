@@ -16,3 +16,8 @@ def test_audit_environment_config_passes_hardened_prod():
     prod = {"TESTING": False, "DEBUG": False, "WTF_CSRF_ENABLED": True, "SECRET_KEY": "x" * 32}
     assert audit_environment_config(prod) == []
     assert is_production_hardened(prod) is True
+
+
+def test_audit_flags_disabled_csrf_in_non_test():
+    res = audit_environment_config({'TESTING': False, 'DEBUG': False, 'WTF_CSRF_ENABLED': False, 'SECRET_KEY': 'z' * 24})
+    assert any('CSRF' in w for w in res)
