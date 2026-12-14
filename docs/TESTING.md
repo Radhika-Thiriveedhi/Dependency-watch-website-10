@@ -25,3 +25,5 @@ pytest -v
 - Covered `test/portfolio-ranking-cap` in `tests/test_portfolio_ranking.py`.
 - Covered `test/dep-engine-empty-summary` in `tests/test_dependency_engine_extra.py`.
 - Covered `test/frontend-csrf-meta-present` in `tests/test_frontend_safety.py`.
+
+Automated CI executes `check_quality.py`, `verify_platform.py`, and the complete pytest suite.
