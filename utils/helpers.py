@@ -62,3 +62,28 @@ def sanitize_csv_cell(value) -> str:
     if text and text[0] in ("=", "+", "-", "@", "\t", "\r"):
         return "'" + text
     return text
+
+
+
+def clamp_percentage(value: float | int) -> int:
+    """Clamp numeric ratio or percentage strictly into integer [0, 100]."""
+    try:
+        num = float(value)
+    except (TypeError, ValueError):
+        return 0
+    return max(0, min(100, int(round(num))))
+
+
+def truncate_text(text: str | None, max_len: int = 80) -> str:
+    """Truncate descriptive text cleanly with an ellipsis when exceeding max_len."""
+    clean = (text or "").strip()
+    if max_len < 4 or len(clean) <= max_len:
+        return clean
+    return clean[: max_len - 3].rstrip() + "..."
+
+
+
+def slugify_identifier(value: str | None, fallback: str = "item") -> str:
+    """Normalize text into URL/filename-safe lowercase kebab-case identifiers."""
+    cleaned = re.sub(r"[^a-z0-9]+", "-", (value or "").strip().lower()).strip("-")
+    return cleaned or fallback
