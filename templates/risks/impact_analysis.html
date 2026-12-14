@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from '_macros.html' import impact_slip_cell %}
 {% block title %}Delay Impact Simulator{% endblock %}
 {% block breadcrumb %}Risks / Delay Impact Analysis{% endblock %}
 
@@ -86,13 +87,7 @@
                 <td>{{ 'Direct' if d.is_direct else 'Hop ' ~ d.hop_distance }}</td>
                 <td>{{ d.original_due_date or '—' }}</td>
                 <td><strong>{{ d.projected_due_date or '—' }}</strong></td>
-                <td>
-                  {% if d.buffer_absorbed %}
-                    <span class="badge badge-low">Absorbed by buffer</span>
-                  {% else %}
-                    <span class="badge badge-critical">+{{ d.slip_days }}d slip</span>
-                  {% endif %}
-                </td>
+                <td>{{ impact_slip_cell(d, 'd slip') }}</td>
               </tr>
               {% endfor %}
             </tbody>
