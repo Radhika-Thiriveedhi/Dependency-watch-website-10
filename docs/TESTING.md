@@ -24,3 +24,4 @@ pytest -v
 - Covered `test/schedule-float-empty-cpm` in `tests/test_schedule_and_cpm.py`.
 - Covered `test/portfolio-ranking-cap` in `tests/test_portfolio_ranking.py`.
 - Covered `test/dep-engine-empty-summary` in `tests/test_dependency_engine_extra.py`.
+- Covered `test/frontend-csrf-meta-present` in `tests/test_frontend_safety.py`.

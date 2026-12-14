@@ -18,3 +18,8 @@ def test_accessibility_focus_and_print_rules_present():
     style = (ROOT / "static" / "css" / "style.css").read_text(encoding="utf-8")
     assert ":focus-visible" in style
     assert "@media print" in style
+
+
+def test_base_template_includes_csrf_meta_and_main_js():
+    base_html = (ROOT / 'templates' / 'base.html').read_text(encoding='utf-8')
+    assert 'name="csrf-token"' in base_html and 'js/main.js' in base_html
