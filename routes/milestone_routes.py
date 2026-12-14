@@ -162,7 +162,7 @@ def api_milestone_detail(milestone_id: int):
 @milestone_bp.route("/api/milestones/readiness")
 @login_required
 def api_milestone_readiness():
-    """Return aggregate milestone readiness metrics filtered optionally by project_id."""
+    """Expose JSON readiness scoreboard for milestones (project-scoped or portfolio)."""
     from services.schedule_analysis import build_milestone_readiness_scoreboard
 
     project_id = safe_int(request.args.get("project_id"))
