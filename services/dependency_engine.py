@@ -346,3 +346,10 @@ def find_terminal_sink_tasks(tasks: list[Task], dependencies: list[Dependency]) 
     """Return tasks that have zero outgoing downstream dependencies."""
     predecessors = {d.predecessor_task_id for d in dependencies}
     return [t for t in tasks if t.id not in predecessors]
+
+
+
+def find_root_entry_tasks(tasks: list[Task], dependencies: list[Dependency]) -> list[Task]:
+    """Return starter tasks that have zero incoming prerequisite dependencies."""
+    successors = {d.successor_task_id for d in dependencies}
+    return [t for t in tasks if t.id not in successors]
