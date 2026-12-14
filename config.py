@@ -83,3 +83,9 @@ def audit_environment_config(app_config: dict) -> list[str]:
     if not app_config.get("WTF_CSRF_ENABLED", True):
         warnings.append("WTF_CSRF_ENABLED is disabled outside testing.")
     return warnings
+
+
+
+def is_production_hardened(app_config: dict) -> bool:
+    """Return True when audit_environment_config finds zero issues and debug is off."""
+    return len(audit_environment_config(app_config)) == 0 and not bool(app_config.get("DEBUG"))
