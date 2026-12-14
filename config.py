@@ -67,3 +67,19 @@ CONFIG_MAP = {
     "testing": TestingConfig,
     "production": ProductionConfig,
 }
+
+
+
+def audit_environment_config(app_config: dict) -> list[str]:
+    """Return security configuration warnings for non-testing runtime profiles."""
+    warnings: list[str] = []
+    if app_config.get("TESTING"):
+        return warnings
+    secret = str(app_config.get("SECRET_KEY") or "")
+    if len(secret) < 16 or "change-in-prod" in secret:
+        warnings.append("SECRET_KEY is using a development default.")
+    if app_config.get("DEBUG"):
+        warnings.append("DEBUG mode should be disabled in production deployments.")
+    if not app_config.get("WTF_CSRF_ENABLED", True):
+        warnings.append("WTF_CSRF_ENABLED is disabled outside testing.")
+    return warnings
