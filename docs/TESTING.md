@@ -17,3 +17,4 @@ pytest -v
 - Covered `test/notifications-summary-structure` in `tests/test_milestones_and_notifications.py`.
 - Covered `test/models-overdue-logic` in `tests/test_models_extended.py`.
 - Covered `test/e2e-project-edit-persistence` in `tests/test_e2e_lifecycle.py`.
+- Covered `test/impact-delay-nonnegative-clamp` in `tests/test_impact_extensions.py`.

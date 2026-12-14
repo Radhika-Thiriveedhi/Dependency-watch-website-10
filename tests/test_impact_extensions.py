@@ -27,3 +27,10 @@ def test_extract_high_slip_tasks_and_bottleneck_exposure():
     assert [x["title"] for x in extract_high_slip_tasks(rep, min_slip_days=2)] == ["T1"]
     assert summarize_bottleneck_exposure([])["bottleneck_count"] == 0
     assert summarize_bottleneck_exposure([{"downstream_count": 5, "is_critical": True}])["max_downstream"] == 5
+
+
+def test_extract_high_slip_tasks_clamps_threshold():
+    from services.impact_analysis import extract_high_slip_tasks
+
+    rep = {'downstream_tasks': [{'title': 'A', 'buffer_absorbed': False, 'slip_days': 1}]}
+    assert len(extract_high_slip_tasks(rep, min_slip_days=0)) == 1
