@@ -24,3 +24,11 @@ def test_readiness_scoreboard_and_empty_inputs(seeded_app):
         board = build_milestone_readiness_scoreboard(rows)
         assert board["total"] == len(rows)
         assert 0 <= board["readiness_pct"] <= 100
+
+
+
+def test_overdue_tasks_priority_sorting(seeded_app):
+    with seeded_app.app_context():
+        ranked = list_overdue_tasks_priority(Task.query.all(), limit=5)
+        delays = [item["effective_delay_days"] for item in ranked]
+        assert delays == sorted(delays, reverse=True)
