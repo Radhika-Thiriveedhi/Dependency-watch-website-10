@@ -406,3 +406,24 @@ def run_project_risk_analysis(
             emit_project_risk_notifications(project, result)
 
     return result
+
+
+
+def build_portfolio_risk_digest(project_analyses: list[dict]) -> dict:
+    """Summarize total risks, critical counts, and average health across project analyses."""
+    if not project_analyses:
+        return {
+            "project_count": 0,
+            "avg_health_score": 100,
+            "total_risks": 0,
+            "critical_risks": 0,
+            "blocked_total": 0,
+        }
+    total_health = sum(int(item.get("health_score", 100)) for item in project_analyses)
+    return {
+        "project_count": len(project_analyses),
+        "avg_health_score": round(total_health / len(project_analyses)),
+        "total_risks": sum(int(item.get("risk_count", 0)) for item in project_analyses),
+        "critical_risks": sum(int(item.get("critical_count", 0)) for item in project_analyses),
+        "blocked_total": sum(len(item.get("blocked_tasks", [])) for item in project_analyses),
+    }

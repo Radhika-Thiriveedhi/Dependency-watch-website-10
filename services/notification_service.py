@@ -85,3 +85,19 @@ def mark_all_read(user_id: int) -> int:
     )
     db.session.commit()
     return updated
+
+
+
+def summarize_user_notifications(user_id: int) -> dict:
+    """Return total, unread, and category counts for a user's inbox."""
+    if not user_id:
+        return {"total": 0, "unread": 0, "categories": {}}
+    notes = Notification.query.filter_by(user_id=user_id).all()
+    categories: dict[str, int] = {}
+    unread = 0
+    for n in notes:
+        if not n.is_read:
+            unread += 1
+        cat = n.category or "general"
+        categories[cat] = categories.get(cat, 0) + 1
+    return {"total": len(notes), "unread": unread, "categories": categories}
