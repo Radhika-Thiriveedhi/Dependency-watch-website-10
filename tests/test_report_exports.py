@@ -23,3 +23,19 @@ def test_download_report_csv_json_and_pdf(seeded_client, seeded_app):
     pdf_res = seeded_client.get(f"/reports/download/{pid}/pdf")
     assert pdf_res.status_code == 200
     assert pdf_res.data.startswith(b"%PDF")
+
+
+
+def test_download_chart_and_invalid_format_404(seeded_client, seeded_app):
+    from models import Project
+
+    login_as(seeded_client, "maya.lin@dependencywatch.local")
+    with seeded_app.app_context():
+        pid = Project.query.first().id
+
+    png_res = seeded_client.get(f"/reports/download/{pid}/chart")
+    assert png_res.status_code == 200
+    assert png_res.data.startswith(b"\x89PNG")
+
+    bad_res = seeded_client.get(f"/reports/download/{pid}/xml")
+    assert bad_res.status_code == 404
