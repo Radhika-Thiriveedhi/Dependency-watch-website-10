@@ -316,3 +316,14 @@ def api_project_graph_metrics(project_id: int):
         }
     )
     return jsonify(metrics)
+
+
+
+@dependency_bp.route("/api/projects/<int:project_id>/critical-edges")
+@login_required
+def api_project_critical_edges(project_id: int):
+    """Return dependency edges lying on the computed critical path."""
+    project = db.get_or_404(Project, project_id)
+    _analysis, graph = _compute_project_graph_payload(project.id)
+    crit_edges = [e for e in graph.get("edges", []) if e.get("is_critical")]
+    return jsonify({"project_id": project.id, "count": len(crit_edges), "edges": crit_edges})
