@@ -91,3 +91,14 @@ def test_add_edit_task_and_auto_unblock_on_predecessor_complete(task_env):
 
     with app.app_context():
         assert db.session.get(Task, be_id).status == "waiting"
+
+
+def test_invalid_task_status_json_returns_400(seeded_client, seeded_app):
+    from models import Task
+    from tests.conftest import login_as
+
+    login_as(seeded_client, 'maya.lin@dependencywatch.local')
+    with seeded_app.app_context():
+        tid = Task.query.first().id
+    res = seeded_client.post(f'/tasks/{tid}/status', json={'status': 'invalid_state'})
+    assert res.status_code == 400 and res.get_json()['ok'] is False
