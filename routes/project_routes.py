@@ -215,3 +215,23 @@ def api_project_timeline(project_id: int):
             "milestones": [m.to_dict() for m in milestones],
         }
     )
+
+
+
+@project_bp.route("/api/projects/<int:project_id>/summary")
+@login_required
+def api_project_summary(project_id: int):
+    """Return concise project metrics, completion rate, and risk summary as JSON."""
+    project = db.get_or_404(Project, project_id)
+    analysis = run_project_risk_analysis(project.id, persist=False, sync_blocks=False)
+    return jsonify(
+        {
+            "project": project.to_dict(),
+            "health_score": analysis["health_score"],
+            "overall_risk_level": analysis["overall_risk_level"],
+            "risk_count": analysis["risk_count"],
+            "blocked_count": len(analysis["blocked_tasks"]),
+            "forecast_completion_date": analysis["schedule"]["forecast_completion_date"],
+            "deadline_slip_days": analysis["schedule"]["deadline_slip_days"],
+        }
+    )
