@@ -63,3 +63,40 @@
     <span class="badge badge-critical">+{{ d.slip_days }}{{ suffix }}</span>
   {% endif %}
 {%- endmacro %}
+
+
+{% macro task_due_cell(due_date, status, fmt_human, fmt_rel) -%}
+  <td>
+    {{ fmt_human(due_date) }}
+    <div class="text-muted" style="font-size:12px;">{{ fmt_rel(due_date, status) }}</div>
+  </td>
+{%- endmacro %}
+
+{% macro downstream_ripple_table(downstream_tasks, show_code=true, relation_col='Link', due_col='Planned Due', impact_col='Impact', hop_prefix='Hop ', suffix='d slip') -%}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          {% if show_code %}<th>Code</th>{% endif %}
+          <th>Task</th>
+          <th>{{ relation_col }}</th>
+          <th>{{ due_col }}</th>
+          <th>Projected Due</th>
+          <th>{{ impact_col }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in downstream_tasks %}
+        <tr>
+          {% if show_code %}<td><span class="mono">{{ d.code }}</span></td>{% endif %}
+          <td><a href="{{ url_for('tasks.task_details', task_id=d.task_id) }}"><strong>{{ d.title }}</strong></a></td>
+          <td>{{ 'Direct' if d.is_direct else hop_prefix ~ d.hop_distance }}</td>
+          <td>{{ d.original_due_date or '—' }}</td>
+          <td><strong>{{ d.projected_due_date or '—' }}</strong></td>
+          <td>{{ impact_slip_cell(d, suffix) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{%- endmacro %}

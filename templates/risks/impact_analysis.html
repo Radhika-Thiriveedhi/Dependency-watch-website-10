@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from '_macros.html' import impact_slip_cell %}
+{% from '_macros.html' import downstream_ripple_table, impact_slip_cell %}
 {% block title %}Delay Impact Simulator{% endblock %}
 {% block breadcrumb %}Risks / Delay Impact Analysis{% endblock %}
 
@@ -67,32 +67,7 @@
         <span class="badge badge-{{ impact.severity }}">{{ impact.severity }} impact</span>
       </div>
       {% if impact.downstream_tasks %}
-        <div class="table-wrap">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Code</th>
-                <th>Task</th>
-                <th>Link</th>
-                <th>Planned Due</th>
-                <th>Projected Due</th>
-                <th>Impact</th>
-              </tr>
-            </thead>
-            <tbody>
-              {% for d in impact.downstream_tasks %}
-              <tr>
-                <td><span class="mono">{{ d.code }}</span></td>
-                <td><a href="{{ url_for('tasks.task_details', task_id=d.task_id) }}">{{ d.title }}</a></td>
-                <td>{{ 'Direct' if d.is_direct else 'Hop ' ~ d.hop_distance }}</td>
-                <td>{{ d.original_due_date or '—' }}</td>
-                <td><strong>{{ d.projected_due_date or '—' }}</strong></td>
-                <td>{{ impact_slip_cell(d, 'd slip') }}</td>
-              </tr>
-              {% endfor %}
-            </tbody>
-          </table>
-        </div>
+        {{ downstream_ripple_table(impact.downstream_tasks) }}
       {% else %}
         <p class="text-muted">No downstream tasks depend on this task.</p>
       {% endif %}

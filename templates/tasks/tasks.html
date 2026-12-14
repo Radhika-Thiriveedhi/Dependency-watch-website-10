@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from '_macros.html' import priority_badge, task_status_select %}
+{% from '_macros.html' import priority_badge, task_due_cell, task_status_select %}
 {% block title %}Tasks{% endblock %}
 {% block breadcrumb %}Tasks Directory{% endblock %}
 
@@ -68,10 +68,7 @@
           <td>{{ t.assignee.name if t.assignee else 'Unassigned' }}</td>
           <td>{{ task_status_select(t, statuses) }}</td>
           <td>{{ priority_badge(t.priority) }}</td>
-          <td>
-            {{ format_date_human(t.due_date) }}
-            <div class="text-muted" style="font-size:12px;">{{ format_relative_due(t.due_date, t.status) }}</div>
-          </td>
+          {{ task_due_cell(t.due_date, t.status, format_date_human, format_relative_due) }}
           <td>
             <div style="display:flex;gap:6px;">
               <a href="{{ url_for('risks.impact_analysis', task_id=t.id) }}" class="btn btn-secondary btn-sm">Impact</a>
