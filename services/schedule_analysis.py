@@ -173,7 +173,7 @@ def summarize_project_float_buffers(cpm_result: dict) -> dict:
 
 
 def build_milestone_readiness_scoreboard(milestones: list) -> dict:
-    """Summarize milestone counts and achieved readiness percentage."""
+    """Compute delivery readiness breakdown and completion percentage across milestones."""
     total = len(milestones)
     if total == 0:
         return {"total": 0, "achieved": 0, "at_risk": 0, "missed": 0, "readiness_pct": 100}
