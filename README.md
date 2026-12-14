@@ -30,3 +30,12 @@ Open `http://127.0.0.1:5000` in your browser. On first launch, DependencyWatch c
 ```bash
 pytest -v
 ```
+
+## Quality Assurance & Architecture Docs
+
+- Architecture & API: [Architecture](docs/ARCHITECTURE.md), [API Reference](docs/API_REFERENCE.md)
+- Security & Testing: [Security](docs/SECURITY.md), [Testing](docs/TESTING.md), [Engine Design](docs/ENGINE_DESIGN.md)
+- Automated verification:
+  - `python scripts/check_quality.py`
+  - `python scripts/verify_platform.py`
+  - `pytest -v`
