@@ -28,3 +28,27 @@ def test_demo_login_and_role_switch(seeded_client):
     res_member = seeded_client.post("/demo-login", data={"account": "member"}, follow_redirects=True)
     assert res_member.status_code == 200
     assert b"Elena Rossi" in res_member.data
+
+
+
+def test_owner_can_edit_own_project_even_without_manager_role(seeded_client, seeded_app):
+    from datetime import date, timedelta
+    from extensions import db
+    from models import Project, User
+
+    with seeded_app.app_context():
+        elena = User.query.filter_by(email="elena.rossi@dependencywatch.local").first()
+        owned = Project(
+            name="Member Owned Sandbox",
+            code="MOS",
+            start_date=date.today(),
+            deadline=date.today() + timedelta(days=7),
+            owner_id=elena.id,
+        )
+        db.session.add(owned)
+        db.session.commit()
+        pid = owned.id
+
+    login_as(seeded_client, "elena.rossi@dependencywatch.local")
+    res = seeded_client.get(f"/projects/{pid}/edit")
+    assert res.status_code == 200
