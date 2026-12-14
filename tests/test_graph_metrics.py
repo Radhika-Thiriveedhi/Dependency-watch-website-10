@@ -57,3 +57,24 @@ def test_cycle_edge_summary_helper(seeded_app):
             summary = summarize_cycle_edges(tasks, deps)
             assert summary["total_edges"] == len(deps)
             assert 0.0 <= summary["cycle_edge_pct"] <= 100.0
+
+
+
+def test_graph_endpoints_require_auth_and_handle_404(seeded_client):
+    assert seeded_client.get("/api/projects/1/graph-metrics").status_code == 302
+    assert seeded_client.get("/api/projects/1/critical-edges").status_code == 302
+
+    login_as(seeded_client, "maya.lin@dependencywatch.local")
+    assert seeded_client.get("/api/projects/999999/graph-metrics").status_code == 404
+    assert seeded_client.get("/api/projects/999999/critical-edges").status_code == 404
+
+
+
+def test_lag_window_and_project_code_validators():
+    from utils.validators import is_valid_project_code, validate_lag_window
+
+    assert validate_lag_window(0) is True
+    assert validate_lag_window(180) is True
+    assert validate_lag_window(181) is False
+    assert is_valid_project_code("DW10") is True
+    assert is_valid_project_code("bad code") is False
