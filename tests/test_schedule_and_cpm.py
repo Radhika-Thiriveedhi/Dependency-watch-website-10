@@ -28,3 +28,15 @@ def test_cycle_node_counter(seeded_app):
             info = detect_cycles(tasks, deps)
             cnt = count_unique_cycle_nodes(info)
             assert cnt >= 0
+
+
+
+def test_timeline_summary_api_returns_float_buffers(seeded_client, seeded_app):
+    from tests.conftest import login_as
+
+    login_as(seeded_client, "maya.lin@dependencywatch.local")
+    with seeded_app.app_context():
+        pid = Project.query.first().id
+    res = seeded_client.get(f"/api/projects/{pid}/timeline-summary")
+    assert res.status_code == 200
+    assert "float_buffers" in res.get_json()
