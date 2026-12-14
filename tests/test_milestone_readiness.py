@@ -55,3 +55,16 @@ def test_format_duration_badge_cases():
     assert format_duration_badge(0) == "0 days"
     assert format_duration_badge(-3) == "0 days"
     assert format_duration_badge(12) == "12 days"
+
+
+
+def test_delivery_apis_redirect_unauthenticated(seeded_client):
+    assert seeded_client.get("/api/milestones/readiness").status_code == 302
+    assert seeded_client.get("/api/tasks/overdue-radar").status_code == 302
+
+
+
+def test_member_can_read_delivery_radar_endpoints(seeded_client):
+    login_as(seeded_client, "elena.rossi@dependencywatch.local")
+    assert seeded_client.get("/api/milestones/readiness").status_code == 200
+    assert seeded_client.get("/api/tasks/overdue-radar").status_code == 200
