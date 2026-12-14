@@ -221,3 +221,27 @@ def api_project_risks(project_id: int):
             "risks": analysis["risks"],
         }
     )
+
+
+
+@risk_bp.route("/api/risks/portfolio-ranking")
+@login_required
+def api_portfolio_ranking():
+    """Return projects ordered by urgency (lowest health score first)."""
+    from services.risk_analysis import rank_top_risk_projects
+
+    limit = safe_int(request.args.get("limit"), 5) or 5
+    summaries = []
+    for proj in Project.query.all():
+        a = run_project_risk_analysis(proj.id, persist=False, sync_blocks=False)
+        summaries.append(
+            {
+                "project_id": proj.id,
+                "code": proj.code,
+                "name": proj.name,
+                "health_score": a["health_score"],
+                "risk_count": a["risk_count"],
+                "overall_risk_level": a["overall_risk_level"],
+            }
+        )
+    return jsonify({"projects": rank_top_risk_projects(summaries, limit=limit)})

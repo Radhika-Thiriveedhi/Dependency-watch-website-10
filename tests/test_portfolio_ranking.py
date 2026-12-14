@@ -20,3 +20,15 @@ def test_portfolio_digest_and_ranking():
     ranked = rank_top_risk_projects(sample, limit=2)
     assert [x["name"] for x in ranked] == ["B", "C"]
     assert build_portfolio_risk_digest([])["avg_health_score"] == 100
+
+
+
+def test_portfolio_ranking_api_orders_by_lowest_health(seeded_client):
+    from tests.conftest import login_as
+
+    login_as(seeded_client, "maya.lin@dependencywatch.local")
+    res = seeded_client.get("/api/risks/portfolio-ranking?limit=3")
+    assert res.status_code == 200
+    items = res.get_json()["projects"]
+    scores = [it["health_score"] for it in items]
+    assert scores == sorted(scores)
