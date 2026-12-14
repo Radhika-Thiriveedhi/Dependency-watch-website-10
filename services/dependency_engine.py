@@ -333,3 +333,9 @@ def compute_graph_coupling_metrics(tasks: list[Task], dependencies: list[Depende
         "density_pct": density,
         "isolated_tasks": len(task_ids - connected_ids),
     }
+
+
+
+def is_highly_coupled_graph(metrics: dict, threshold_pct: float = 25.0) -> bool:
+    """Flag networks whose edge density meets or exceeds threshold_pct."""
+    return float(metrics.get("density_pct", 0.0)) >= float(threshold_pct)
