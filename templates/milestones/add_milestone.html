@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from '_macros.html' import project_option_list %}
 {% block title %}Add Milestone{% endblock %}
 {% block breadcrumb %}Milestones / Add Milestone{% endblock %}
 
@@ -18,9 +19,7 @@
     <div class="form-group">
       <label class="form-label" for="ms-proj">Project</label>
       <select id="ms-proj" name="project_id" class="form-select" required>
-        {% for p in projects %}
-          <option value="{{ p.id }}" {% if selected_project_id == p.id %}selected{% endif %}>{{ p.code }} — {{ p.name }}</option>
-        {% endfor %}
+        {{ project_option_list(projects, selected_project_id) }}
       </select>
     </div>
 
