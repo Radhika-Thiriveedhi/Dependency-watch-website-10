@@ -173,3 +173,13 @@ def is_safe_redirect_url(target: str | None) -> bool:
         return False
     parsed = urlparse(stripped)
     return parsed.scheme == "" and parsed.netloc == ""
+
+
+
+def validate_lag_window(lag_days: int) -> bool:
+    """Return True when lag_days sits within the supported [-30, 180] range."""
+    try:
+        num = int(lag_days)
+    except (TypeError, ValueError):
+        return False
+    return -30 <= num <= 180
