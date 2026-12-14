@@ -44,3 +44,8 @@ def test_error_handlers_render_custom_templates(seeded_client):
     r404 = seeded_client.get("/projects/999999")
     assert r404.status_code == 404
     assert b"404" in r404.data
+
+
+def test_unauthenticated_root_shows_signin_links(seeded_client):
+    res = seeded_client.get('/')
+    assert res.status_code == 200 and b'Sign In' in res.data
