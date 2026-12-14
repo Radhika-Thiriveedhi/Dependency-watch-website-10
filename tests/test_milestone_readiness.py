@@ -68,3 +68,11 @@ def test_member_can_read_delivery_radar_endpoints(seeded_client):
     login_as(seeded_client, "elena.rossi@dependencywatch.local")
     assert seeded_client.get("/api/milestones/readiness").status_code == 200
     assert seeded_client.get("/api/tasks/overdue-radar").status_code == 200
+
+
+
+def test_overdue_radar_limit_clamping(seeded_client):
+    login_as(seeded_client, "maya.lin@dependencywatch.local")
+    res = seeded_client.get("/api/tasks/overdue-radar?limit=999")
+    assert res.status_code == 200
+    assert isinstance(res.get_json()["tasks"], list)
