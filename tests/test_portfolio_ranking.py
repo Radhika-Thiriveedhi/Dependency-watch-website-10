@@ -32,3 +32,9 @@ def test_portfolio_ranking_api_orders_by_lowest_health(seeded_client):
     items = res.get_json()["projects"]
     scores = [it["health_score"] for it in items]
     assert scores == sorted(scores)
+
+
+def test_rank_top_risk_projects_clamps_limit_floor():
+    from services.risk_analysis import rank_top_risk_projects
+
+    assert len(rank_top_risk_projects([{'health_score': 50}, {'health_score': 80}], limit=0)) == 1
