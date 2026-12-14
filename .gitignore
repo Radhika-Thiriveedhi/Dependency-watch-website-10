@@ -31,3 +31,7 @@ htmlcov/
 .idea/
 .DS_Store
 Thumbs.db
+
+coverage.xml
+.mypy_cache/
+.ruff_cache/
