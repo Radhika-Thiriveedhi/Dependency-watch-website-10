@@ -16,7 +16,7 @@ from models.milestone import Milestone
 from models.project import Project
 from models.task import Task
 from services.risk_analysis import run_project_risk_analysis
-from utils.helpers import sanitize_csv_cell
+from utils.helpers import sanitize_csv_cell, slugify_identifier
 
 
 def build_project_report_data(project_id: int) -> dict | None:
@@ -45,6 +45,12 @@ def sanitize_pdf_text(value) -> str:
     if value is None:
         return ""
     return xml_escape(str(value))
+
+
+def build_export_filename(project_code: str, project_id: int, suffix: str) -> str:
+    """Return deterministic path-safe artifact filename for downloads."""
+    slug = slugify_identifier(project_code, fallback=f"proj-{project_id}")
+    return f"dependencywatch_{slug}_{int(project_id)}_{suffix}"
 
 
 def _export_paths() -> tuple[Path, Path]:
