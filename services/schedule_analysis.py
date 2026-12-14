@@ -188,3 +188,23 @@ def build_milestone_readiness_scoreboard(milestones: list) -> dict:
         "missed": missed,
         "readiness_pct": readiness,
     }
+
+
+
+def list_overdue_tasks_priority(tasks: list[Task], limit: int = 10) -> list[dict]:
+    """Return overdue unfinished tasks ranked by highest delay days first."""
+    capped = max(1, min(int(limit), 50))
+    overdue = [t for t in tasks if t.is_overdue]
+    overdue.sort(key=lambda t: t.effective_delay_days, reverse=True)
+    return [
+        {
+            "task_id": t.id,
+            "code": t.task_code,
+            "title": t.title,
+            "project_id": t.project_id,
+            "days_overdue": t.days_overdue,
+            "effective_delay_days": t.effective_delay_days,
+            "priority": t.priority,
+        }
+        for t in overdue[:capped]
+    ]
