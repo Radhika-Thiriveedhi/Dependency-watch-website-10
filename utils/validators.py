@@ -83,8 +83,8 @@ def validate_task_input(
     except (TypeError, ValueError):
         duration = 0
         errors.append("Duration must be a whole number of days.")
-    if duration < 1:
-        errors.append("Task duration must be at least 1 day.")
+    if duration < 1 or duration > 365:
+        errors.append("Task duration must be between 1 and 365 days.")
 
     clean_status = (status or "waiting").strip().lower()
     if clean_status not in VALID_TASK_STATUSES:
