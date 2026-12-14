@@ -9,3 +9,4 @@ pytest -v
 ```
 - Covered `feat/report-filename-helper-tests` in `tests/test_report_exports.py`.
 - Covered `test/security-headers-and-post-logout` in `tests/test_security_hardening.py`.
+- Covered `test/validators-email-and-dates` in `tests/test_validators_boundaries.py`.
