@@ -87,3 +87,13 @@ def slugify_identifier(value: str | None, fallback: str = "item") -> str:
     """Normalize text into URL/filename-safe lowercase kebab-case identifiers."""
     cleaned = re.sub(r"[^a-z0-9]+", "-", (value or "").strip().lower()).strip("-")
     return cleaned or fallback
+
+
+
+def format_duration_badge(days: int | None) -> str:
+    """Return pluralized duration text suitable for milestone and task badges."""
+    try:
+        num = max(0, int(days or 0))
+    except (TypeError, ValueError):
+        num = 0
+    return "1 day" if num == 1 else f"{num} days"
