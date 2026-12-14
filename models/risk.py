@@ -62,3 +62,8 @@ class Risk(db.Model):
             "is_resolved": self.is_resolved,
             "detected_at": self.detected_at.isoformat() if self.detected_at else None,
         }
+
+
+    @property
+    def is_critical_severity(self) -> bool:
+        return self.risk_level == "critical"
