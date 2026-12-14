@@ -200,3 +200,13 @@ def would_create_cycle(
 def count_unique_cycle_nodes(cycle_info: dict) -> int:
     """Return number of distinct tasks implicated in detected dependency cycles."""
     return len(cycle_info.get("cycle_task_ids", set()))
+
+
+
+def summarize_cycle_edges(tasks: list, dependencies: list) -> dict:
+    """Compute cyclic edge count and percentage relative to total dependency links."""
+    info = detect_cycles(tasks, dependencies)
+    total = len(dependencies)
+    cyc_cnt = len(info.get("cycle_edge_ids", set()))
+    ratio = round((cyc_cnt / total) * 100.0, 2) if total > 0 else 0.0
+    return {"total_edges": total, "cycle_edges": cyc_cnt, "cycle_edge_pct": ratio}
