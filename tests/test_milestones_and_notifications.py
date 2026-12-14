@@ -35,3 +35,25 @@ def test_create_milestone_and_update_status(seeded_client, seeded_app):
     assert up.status_code == 200
     with seeded_app.app_context():
         assert Milestone.query.get(mid).status == "achieved"
+
+
+
+def test_notifications_mark_read_and_mark_all_read(seeded_client, seeded_app):
+    from models import Notification, User
+    from services.notification_service import notify_user
+
+    login_as(seeded_client, "maya.lin@dependencywatch.local")
+    with seeded_app.app_context():
+        uid = User.query.filter_by(email="maya.lin@dependencywatch.local").first().id
+        note = notify_user(uid, "Synthetic test alert for verification", category="risk", deduplicate=False)
+        from extensions import db
+        db.session.commit()
+        nid = note.id
+
+    r_one = seeded_client.post(f"/notifications/{nid}/read", follow_redirects=True)
+    assert r_one.status_code == 200
+
+    r_all = seeded_client.post("/notifications/read-all", follow_redirects=True)
+    assert r_all.status_code == 200
+    with seeded_app.app_context():
+        assert Notification.query.filter_by(user_id=uid, is_read=False).count() == 0
