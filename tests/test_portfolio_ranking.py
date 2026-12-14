@@ -1,0 +1,22 @@
+"""Portfolio risk ranking and digest helper unit tests."""
+
+from __future__ import annotations
+
+from services.risk_analysis import build_portfolio_risk_digest, rank_top_risk_projects
+
+
+def test_portfolio_digest_and_ranking():
+    sample = [
+        {"name": "A", "health_score": 85, "risk_count": 1, "critical_count": 0, "blocked_tasks": []},
+        {"name": "B", "health_score": 40, "risk_count": 5, "critical_count": 2, "blocked_tasks": ["x"]},
+        {"name": "C", "health_score": 65, "risk_count": 3, "critical_count": 1, "blocked_tasks": []},
+    ]
+    digest = build_portfolio_risk_digest(sample)
+    assert digest["project_count"] == 3
+    assert digest["avg_health_score"] == 63
+    assert digest["critical_risks"] == 3
+    assert digest["blocked_total"] == 1
+
+    ranked = rank_top_risk_projects(sample, limit=2)
+    assert [x["name"] for x in ranked] == ["B", "C"]
+    assert build_portfolio_risk_digest([])["avg_health_score"] == 100
