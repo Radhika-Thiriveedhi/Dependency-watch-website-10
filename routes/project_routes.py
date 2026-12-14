@@ -8,10 +8,8 @@ from flask import Blueprint, flash, jsonify, redirect, render_template, request,
 from flask_login import current_user, login_required
 
 from extensions import db
-from models.dependency import Dependency
-from models.milestone import Milestone
-from models.project import VALID_PROJECT_STATUSES, Project
-from models.task import Task
+from models import Dependency, Milestone, Project, Task
+from models.project import VALID_PROJECT_STATUSES
 from services.risk_analysis import run_project_risk_analysis
 from services.schedule_analysis import analyze_project_schedule
 from utils.decorators import manager_required, project_edit_required

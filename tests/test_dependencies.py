@@ -1,14 +1,10 @@
 """Dependency link creation, duplicate/cycle rejection, and graph API tests."""
 
-from __future__ import annotations
-
 from datetime import date, timedelta
-
 import pytest
 
-from app import create_app
 from extensions import db
-from models import Dependency, Project, Task, User
+from models import Dependency, Task
 
 
 from tests.conftest import create_user_project_env
