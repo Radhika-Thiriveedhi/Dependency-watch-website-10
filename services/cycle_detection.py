@@ -204,7 +204,7 @@ def count_unique_cycle_nodes(cycle_info: dict) -> int:
 
 
 def summarize_cycle_edges(tasks: list, dependencies: list) -> dict:
-    """Return total edges, cycle edge count, and share of cyclic dependencies."""
+    """Compute cyclic edge count and percentage relative to total dependency links."""
     info = detect_cycles(tasks, dependencies)
     total = len(dependencies)
     cyc_cnt = len(info.get("cycle_edge_ids", set()))
