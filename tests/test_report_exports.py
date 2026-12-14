@@ -1,0 +1,41 @@
+"""Automated verification for CSV, JSON, Chart PNG, and PDF report exports."""
+
+from __future__ import annotations
+
+from tests.conftest import login_as
+
+
+def test_download_report_csv_json_and_pdf(seeded_client, seeded_app):
+    from models import Project
+
+    login_as(seeded_client, "maya.lin@dependencywatch.local")
+    with seeded_app.app_context():
+        pid = Project.query.first().id
+
+    csv_res = seeded_client.get(f"/reports/download/{pid}/csv")
+    assert csv_res.status_code == 200
+    assert b"Task Title,Status,Priority" in csv_res.data
+
+    json_res = seeded_client.get(f"/reports/download/{pid}/json")
+    assert json_res.status_code == 200
+    assert b'"health_score"' in json_res.data
+
+    pdf_res = seeded_client.get(f"/reports/download/{pid}/pdf")
+    assert pdf_res.status_code == 200
+    assert pdf_res.data.startswith(b"%PDF")
+
+
+
+def test_download_chart_and_invalid_format_404(seeded_client, seeded_app):
+    from models import Project
+
+    login_as(seeded_client, "maya.lin@dependencywatch.local")
+    with seeded_app.app_context():
+        pid = Project.query.first().id
+
+    png_res = seeded_client.get(f"/reports/download/{pid}/chart")
+    assert png_res.status_code == 200
+    assert png_res.data.startswith(b"\x89PNG")
+
+    bad_res = seeded_client.get(f"/reports/download/{pid}/xml")
+    assert bad_res.status_code == 404
