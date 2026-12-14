@@ -295,7 +295,7 @@ def api_dependency_detail(dep_id: int):
 @dependency_bp.route("/api/projects/<int:project_id>/graph-metrics")
 @login_required
 def api_project_graph_metrics(project_id: int):
-    """Expose coupling density, root count, and terminal sink count over JSON."""
+    """Expose coupling density, isolated count, root count, and terminal sink count over JSON."""
     from services.dependency_engine import (
         compute_graph_coupling_metrics,
         find_root_entry_tasks,
