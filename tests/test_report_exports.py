@@ -39,3 +39,10 @@ def test_download_chart_and_invalid_format_404(seeded_client, seeded_app):
 
     bad_res = seeded_client.get(f"/reports/download/{pid}/xml")
     assert bad_res.status_code == 404
+
+
+
+def test_anonymous_report_download_redirects_to_login(seeded_client):
+    resp = seeded_client.get("/reports/download/1/csv", follow_redirects=False)
+    assert resp.status_code == 302
+    assert "/login" in resp.headers["Location"]
