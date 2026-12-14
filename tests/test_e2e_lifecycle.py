@@ -44,3 +44,16 @@ def test_e2e_project_task_dependency_and_export_lifecycle(seeded_client, seeded_
             follow_redirects=True,
         )
         assert rt.status_code == 200
+
+
+
+def test_e2e_timeline_and_export_report_pages(seeded_client, seeded_app):
+    from models import Project
+
+    login_as(seeded_client, "maya.lin@dependencywatch.local")
+    with seeded_app.app_context():
+        pid = Project.query.first().id
+
+    assert seeded_client.get(f"/api/projects/{pid}/timeline").status_code == 200
+    assert seeded_client.get(f"/api/projects/{pid}/graph").status_code == 200
+    assert seeded_client.get(f"/reports/project/{pid}").status_code == 200
