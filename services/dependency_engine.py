@@ -339,3 +339,10 @@ def compute_graph_coupling_metrics(tasks: list[Task], dependencies: list[Depende
 def is_highly_coupled_graph(metrics: dict, threshold_pct: float = 25.0) -> bool:
     """Flag networks whose edge density meets or exceeds threshold_pct."""
     return float(metrics.get("density_pct", 0.0)) >= float(threshold_pct)
+
+
+
+def find_terminal_sink_tasks(tasks: list[Task], dependencies: list[Dependency]) -> list[Task]:
+    """Return tasks that have zero outgoing downstream dependencies."""
+    predecessors = {d.predecessor_task_id for d in dependencies}
+    return [t for t in tasks if t.id not in predecessors]
