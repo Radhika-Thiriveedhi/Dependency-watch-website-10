@@ -29,3 +29,18 @@ def test_coupling_metrics_and_root_sink_detection(seeded_app):
 def test_highly_coupled_threshold_flag():
     assert is_highly_coupled_graph({"density_pct": 30.0}, threshold_pct=25.0) is True
     assert is_highly_coupled_graph({"density_pct": 10.0}, threshold_pct=25.0) is False
+
+
+
+def test_graph_metrics_and_critical_edges_apis(seeded_client, seeded_app):
+    login_as(seeded_client, "maya.lin@dependencywatch.local")
+    with seeded_app.app_context():
+        pid = Project.query.filter_by(code="WEB").first().id
+
+    res_m = seeded_client.get(f"/api/projects/{pid}/graph-metrics")
+    assert res_m.status_code == 200
+    payload = res_m.get_json()
+    assert payload["project_id"] == pid and "density_pct" in payload
+
+    res_c = seeded_client.get(f"/api/projects/{pid}/critical-edges")
+    assert res_c.status_code == 200 and "edges" in res_c.get_json()
