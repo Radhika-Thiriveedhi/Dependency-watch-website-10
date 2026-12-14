@@ -98,3 +98,12 @@ def test_csv_download_neutralizes_injected_task_formula_prefix(seeded_client, se
     csv_resp = seeded_client.get(f"/reports/download/{pid}/csv")
     assert csv_resp.status_code == 200
     assert b"'=cmd|" in csv_resp.data
+
+
+def test_security_headers_on_authenticated_dashboard(seeded_client):
+    from tests.conftest import login_as
+
+    login_as(seeded_client, 'maya.lin@dependencywatch.local')
+    dash = seeded_client.get('/dashboard')
+    assert dash.status_code == 200
+    assert dash.headers.get('X-Frame-Options') == 'SAMEORIGIN'
