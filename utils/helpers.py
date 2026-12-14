@@ -91,7 +91,7 @@ def slugify_identifier(value: str | None, fallback: str = "item") -> str:
 
 
 def format_duration_badge(days: int | None) -> str:
-    """Format integer durations consistently for badges (e.g. '1 day', '4 days')."""
+    """Return pluralized duration text suitable for milestone and task badges."""
     try:
         num = max(0, int(days or 0))
     except (TypeError, ValueError):
