@@ -40,3 +40,9 @@ def test_timeline_summary_api_returns_float_buffers(seeded_client, seeded_app):
     res = seeded_client.get(f"/api/projects/{pid}/timeline-summary")
     assert res.status_code == 200
     assert "float_buffers" in res.get_json()
+
+
+def test_float_buffers_handles_empty_metrics():
+    from services.schedule_analysis import summarize_project_float_buffers
+
+    assert summarize_project_float_buffers({}) == {'critical_count': 0, 'buffered_count': 0, 'max_float_days': 0}
