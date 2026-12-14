@@ -32,3 +32,26 @@ def test_overdue_tasks_priority_sorting(seeded_app):
         ranked = list_overdue_tasks_priority(Task.query.all(), limit=5)
         delays = [item["effective_delay_days"] for item in ranked]
         assert delays == sorted(delays, reverse=True)
+
+
+
+def test_readiness_and_overdue_radar_json_apis(seeded_client, seeded_app):
+    login_as(seeded_client, "maya.lin@dependencywatch.local")
+    with seeded_app.app_context():
+        pid = Project.query.first().id
+
+    r_board = seeded_client.get(f"/api/milestones/readiness?project_id={pid}")
+    assert r_board.status_code == 200
+    assert r_board.get_json()["project_id"] == pid
+
+    r_ov = seeded_client.get("/api/tasks/overdue-radar?limit=4")
+    assert r_ov.status_code == 200
+    assert len(r_ov.get_json()["tasks"]) <= 4
+
+
+
+def test_format_duration_badge_cases():
+    assert format_duration_badge(1) == "1 day"
+    assert format_duration_badge(0) == "0 days"
+    assert format_duration_badge(-3) == "0 days"
+    assert format_duration_badge(12) == "12 days"
