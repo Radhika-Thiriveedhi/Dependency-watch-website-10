@@ -6,3 +6,4 @@
 - Expanded JSON API endpoints, automated CI workflow, QA scripts, and comprehensive pytest suite.
 - Updated docs/SECURITY.md with Phase 2 verification guidance.
 - Updated docs/TESTING.md with Phase 2 verification guidance.
+- Completed Phase 2 hardening, QA scripting, documentation, and end-to-end test suite.
