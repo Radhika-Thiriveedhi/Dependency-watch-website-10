@@ -69,3 +69,9 @@ def test_milestone_detail_json_endpoint(seeded_client, seeded_app):
     res = seeded_client.get(f"/api/milestones/{mid}")
     assert res.status_code == 200 and res.get_json()["id"] == mid
     assert seeded_client.get("/api/milestones/999999").status_code == 404
+
+
+def test_summarize_user_notifications_zero_user_id():
+    from services.notification_service import summarize_user_notifications
+
+    assert summarize_user_notifications(0) == {'total': 0, 'unread': 0, 'categories': {}}
