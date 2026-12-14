@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from '_macros.html' import impact_slip_cell %}
+{% from '_macros.html' import downstream_ripple_table, impact_slip_cell %}
 {% block title %}{{ task.title }}{% endblock %}
 {% block breadcrumb %}Tasks / {{ task.task_code }}{% endblock %}
 
@@ -95,30 +95,7 @@
     </form>
   </div>
   {% if impact.downstream_tasks %}
-    <div class="table-wrap">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>Task</th>
-            <th>Relation</th>
-            <th>Original Due</th>
-            <th>Projected Due</th>
-            <th>Propagated Slip</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for d in impact.downstream_tasks %}
-          <tr>
-            <td><a href="{{ url_for('tasks.task_details', task_id=d.task_id) }}"><strong>{{ d.title }}</strong></a></td>
-            <td>{{ 'Direct' if d.is_direct else 'Downstream Hop ' ~ d.hop_distance }}</td>
-            <td>{{ d.original_due_date or '—' }}</td>
-            <td><strong>{{ d.projected_due_date or '—' }}</strong></td>
-            <td>{{ impact_slip_cell(d, 'd') }}</td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
+    {{ downstream_ripple_table(impact.downstream_tasks, show_code=false, relation_col='Relation', due_col='Original Due', impact_col='Propagated Slip', hop_prefix='Downstream Hop ', suffix='d') }}
   {% else %}
     <p class="text-muted">No downstream tasks depend on this deliverable.</p>
   {% endif %}

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from '_macros.html' import cycle_warning_box, priority_badge, task_status_select %}
+{% from '_macros.html' import cycle_warning_box, priority_badge, task_due_cell, task_status_select %}
 {% block title %}{{ project.name }}{% endblock %}
 {% block breadcrumb %}Projects / {{ project.name }}{% endblock %}
 
@@ -112,10 +112,7 @@
           </td>
           <td>{{ task_status_select(t, ['waiting', 'in_progress', 'blocked', 'completed'], reload_on_change=true) }}</td>
           <td>{{ priority_badge(t.priority) }}</td>
-          <td>
-            {{ format_date_human(t.due_date) }}
-            <div class="text-muted" style="font-size:12px;">{{ format_relative_due(t.due_date, t.status) }}</div>
-          </td>
+          {{ task_due_cell(t.due_date, t.status, format_date_human, format_relative_due) }}
           <td>
             {% if metric.get('is_critical') %}
               <span class="badge badge-terracotta">0d (CP)</span>
