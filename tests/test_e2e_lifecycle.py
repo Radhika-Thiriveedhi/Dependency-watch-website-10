@@ -57,3 +57,11 @@ def test_e2e_timeline_and_export_report_pages(seeded_client, seeded_app):
     assert seeded_client.get(f"/api/projects/{pid}/timeline").status_code == 200
     assert seeded_client.get(f"/api/projects/{pid}/graph").status_code == 200
     assert seeded_client.get(f"/reports/project/{pid}").status_code == 200
+
+
+def test_e2e_projects_search_and_status_filter(seeded_client):
+    login_as(seeded_client, 'maya.lin@dependencywatch.local')
+    r = seeded_client.get('/projects?q=WEB')
+    assert r.status_code == 200 and b'Website Development Launch' in r.data
+    r_miss = seeded_client.get('/projects?q=WEB&status=on_hold')
+    assert r_miss.status_code == 200 and b'Website Development Launch' not in r_miss.data
