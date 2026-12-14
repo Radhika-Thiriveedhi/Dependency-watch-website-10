@@ -32,6 +32,10 @@ class Milestone(db.Model):
     project = db.relationship("Project", back_populates="milestones")
     linked_task = db.relationship("Task", foreign_keys=[linked_task_id])
 
+    @property
+    def is_achieved(self) -> bool:
+        return self.status == "achieved"
+
     def to_dict(self) -> dict:
         return {
             "id": self.id,
