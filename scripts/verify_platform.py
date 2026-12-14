@@ -1,13 +1,9 @@
 """In-memory runtime smoke verification for DependencyWatch seed and risk workflows."""
 
-from __future__ import annotations
-
-import pathlib
+import os
 import sys
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from app import create_app, seed_demo_workspace, summarize_workspace_counts
 from extensions import db

@@ -12,18 +12,15 @@ def test_e2e_project_task_dependency_and_export_lifecycle(seeded_client, seeded_
 
     login_as(seeded_client, "maya.lin@dependencywatch.local")
     today = date.today()
-    res_p = seeded_client.post(
-        "/projects/add",
-        data={
-            "name": "E2E Telemetry Platform",
-            "code": "ETP",
-            "description": "End-to-end integration test project",
-            "start_date": today.isoformat(),
-            "deadline": (today + timedelta(days=20)).isoformat(),
-            "status": "active",
-        },
-        follow_redirects=True,
+    payload = dict(
+        name="E2E Telemetry Platform",
+        code="ETP",
+        description="End-to-end integration test project",
+        start_date=today.isoformat(),
+        deadline=(today + timedelta(days=20)).isoformat(),
+        status="active",
     )
+    res_p = seeded_client.post("/projects/add", data=payload, follow_redirects=True)
     assert res_p.status_code == 200 and b"E2E Telemetry Platform" in res_p.data
 
     with seeded_app.app_context():
