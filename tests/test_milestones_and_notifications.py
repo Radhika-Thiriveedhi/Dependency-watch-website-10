@@ -57,3 +57,15 @@ def test_notifications_mark_read_and_mark_all_read(seeded_client, seeded_app):
     assert r_all.status_code == 200
     with seeded_app.app_context():
         assert Notification.query.filter_by(user_id=uid, is_read=False).count() == 0
+
+
+
+def test_milestone_detail_json_endpoint(seeded_client, seeded_app):
+    from models import Milestone
+
+    login_as(seeded_client, "maya.lin@dependencywatch.local")
+    with seeded_app.app_context():
+        mid = Milestone.query.first().id
+    res = seeded_client.get(f"/api/milestones/{mid}")
+    assert res.status_code == 200 and res.get_json()["id"] == mid
+    assert seeded_client.get("/api/milestones/999999").status_code == 404
