@@ -77,3 +77,11 @@ def test_dependency_creation_and_cycle_prevention(dep_env):
     assert self_resp.status_code == 400
     with app.app_context():
         assert Dependency.query.filter_by(project_id=pid).count() == 2
+
+
+def test_cycle_precheck_missing_params_returns_false(seeded_client):
+    from tests.conftest import login_as
+
+    login_as(seeded_client, 'maya.lin@dependencywatch.local')
+    res = seeded_client.post('/api/dependencies/check-cycle', json={})
+    assert res.status_code == 200 and res.get_json()['creates_cycle'] is False
