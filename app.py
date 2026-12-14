@@ -50,6 +50,8 @@ def create_app(config_name: str | None = None) -> Flask:
 
 def seed_demo_workspace() -> None:
     """Populate realistic sample projects, tasks, dependencies, and risk scenarios."""
+    if User.query.filter_by(email="maya.lin@dependencywatch.local").first():
+        return
     today = date.today()
 
     maya = User(
