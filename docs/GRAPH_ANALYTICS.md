@@ -11,3 +11,5 @@ The graph analytics module quantifies network structural risk independently of d
 ## Related Endpoints
 - `GET /api/projects/<project_id>/graph-metrics`
 - `GET /api/projects/<project_id>/critical-edges`
+
+Verified alongside complete `tests/test_graph_metrics.py` coverage.
