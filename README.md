@@ -39,3 +39,5 @@ pytest -v
   - `python scripts/check_quality.py`
   - `python scripts/verify_platform.py`
   - `pytest -v`
+
+- Zero multi-line code or HTML duplication enforced via SQLAlchemy mixins and Jinja2 macros.
