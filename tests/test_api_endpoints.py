@@ -71,3 +71,9 @@ def test_api_task_detail_endpoint_and_404(seeded_client, seeded_app):
     ok = seeded_client.get(f"/api/tasks/{tid}")
     assert ok.status_code == 200 and ok.get_json()["id"] == tid
     assert seeded_client.get("/api/tasks/999999").status_code == 404
+
+
+def test_task_filter_ignores_unknown_priority_or_status(seeded_client):
+    login_as(seeded_client, 'maya.lin@dependencywatch.local')
+    res = seeded_client.get('/api/tasks/filter?status=bogus&priority=bogus')
+    assert res.status_code == 200 and res.get_json()['count'] >= 1

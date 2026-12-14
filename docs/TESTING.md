@@ -13,3 +13,4 @@ pytest -v
 - Covered `test/helpers-safe-int-edges` in `tests/test_helpers_extended.py`.
 - Covered `test/task-status-transition-validation` in `tests/test_tasks.py`.
 - Covered `test/dependency-cycle-precheck-validation` in `tests/test_dependencies.py`.
+- Covered `test/portfolio-api-empty-filter` in `tests/test_api_endpoints.py`.
