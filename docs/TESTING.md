@@ -12,3 +12,4 @@ pytest -v
 - Covered `test/validators-email-and-dates` in `tests/test_validators_boundaries.py`.
 - Covered `test/helpers-safe-int-edges` in `tests/test_helpers_extended.py`.
 - Covered `test/task-status-transition-validation` in `tests/test_tasks.py`.
+- Covered `test/dependency-cycle-precheck-validation` in `tests/test_dependencies.py`.
