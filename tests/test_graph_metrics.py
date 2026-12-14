@@ -44,3 +44,16 @@ def test_graph_metrics_and_critical_edges_apis(seeded_client, seeded_app):
 
     res_c = seeded_client.get(f"/api/projects/{pid}/critical-edges")
     assert res_c.status_code == 200 and "edges" in res_c.get_json()
+
+
+
+def test_cycle_edge_summary_helper(seeded_app):
+    from services.cycle_detection import summarize_cycle_edges
+
+    with seeded_app.app_context():
+        for proj in Project.query.all():
+            tasks = Task.query.filter_by(project_id=proj.id).all()
+            deps = Dependency.query.filter_by(project_id=proj.id).all()
+            summary = summarize_cycle_edges(tasks, deps)
+            assert summary["total_edges"] == len(deps)
+            assert 0.0 <= summary["cycle_edge_pct"] <= 100.0
