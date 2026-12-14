@@ -257,3 +257,24 @@ def api_check_cycle():
             "chain": chain,
         }
     )
+
+
+
+@dependency_bp.route("/api/projects/<int:project_id>/dependency-summary")
+@login_required
+def api_project_dependency_summary(project_id: int):
+    """Return dependency link counts and cycle status for a project."""
+    project = db.get_or_404(Project, project_id)
+    deps = Dependency.query.filter_by(project_id=project.id).all()
+    tasks = Task.query.filter_by(project_id=project.id).all()
+    cycles = detect_cycles(tasks, deps)
+    from services.dependency_engine import summarize_dependency_types
+
+    return jsonify(
+        {
+            "project_id": project.id,
+            "total_dependencies": len(deps),
+            "by_type": summarize_dependency_types(deps),
+            "has_cycle": cycles["has_cycle"],
+        }
+    )
