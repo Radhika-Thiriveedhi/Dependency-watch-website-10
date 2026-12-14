@@ -23,3 +23,9 @@ def test_coupling_metrics_and_root_sink_detection(seeded_app):
         assert len(find_root_entry_tasks(tasks, deps)) >= 1
         assert len(find_terminal_sink_tasks(tasks, deps)) >= 1
         assert compute_graph_coupling_metrics([], [])["nodes"] == 0
+
+
+
+def test_highly_coupled_threshold_flag():
+    assert is_highly_coupled_graph({"density_pct": 30.0}, threshold_pct=25.0) is True
+    assert is_highly_coupled_graph({"density_pct": 10.0}, threshold_pct=25.0) is False
