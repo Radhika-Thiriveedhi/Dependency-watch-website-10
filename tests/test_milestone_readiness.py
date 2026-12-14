@@ -55,3 +55,9 @@ def test_format_duration_badge_cases():
     assert format_duration_badge(0) == "0 days"
     assert format_duration_badge(-3) == "0 days"
     assert format_duration_badge(12) == "12 days"
+
+
+
+def test_delivery_apis_redirect_unauthenticated(seeded_client):
+    assert seeded_client.get("/api/milestones/readiness").status_code == 302
+    assert seeded_client.get("/api/tasks/overdue-radar").status_code == 302
