@@ -46,3 +46,16 @@ def test_project_risk_milestone_and_task_filter_apis(seeded_client, seeded_app):
 
     tf = seeded_client.get(f"/api/tasks/filter?project_id={pid}")
     assert tf.status_code == 200 and tf.get_json()["count"] >= 1
+
+
+
+def test_dependency_summary_api_returns_link_type_counts(seeded_client, seeded_app):
+    from models import Project
+
+    login_as(seeded_client, "maya.lin@dependencywatch.local")
+    with seeded_app.app_context():
+        pid = Project.query.first().id
+    res = seeded_client.get(f"/api/projects/{pid}/dependency-summary")
+    assert res.status_code == 200
+    body = res.get_json()
+    assert "by_type" in body and "FS" in body["by_type"]
