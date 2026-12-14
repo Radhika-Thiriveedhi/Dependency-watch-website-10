@@ -372,7 +372,7 @@ def api_task_detail(task_id: int):
 @task_bp.route("/api/tasks/overdue-radar")
 @login_required
 def api_overdue_radar():
-    """Return overdue unfinished deliverables sorted by effective delay days."""
+    """Return overdue unfinished deliverables ranked descending by schedule slip."""
     from services.schedule_analysis import list_overdue_tasks_priority
 
     project_id = safe_int(request.args.get("project_id"))
