@@ -1,0 +1,65 @@
+{% macro flash_messages_stack(messages, wrap_public=false) -%}
+  {% if messages %}
+    {% if wrap_public %}<div style="max-width:960px;margin:16px auto 0;padding:0 18px;">{% endif %}
+    <div class="flash-stack">
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">
+          <span>{{ message }}</span>
+          <button type="button" class="alert-close" aria-label="Dismiss">&times;</button>
+        </div>
+      {% endfor %}
+    </div>
+    {% if wrap_public %}</div>{% endif %}
+  {% endif %}
+{%- endmacro %}
+
+{% macro project_filter_select(projects, selected_id, action_url, include_all=false, code_prefix=false, field_id=None, css_style=None) -%}
+  <form method="GET" action="{{ action_url }}" style="display:flex;gap:8px;align-items:center;">
+    <select{% if field_id %} id="{{ field_id }}"{% endif %} name="project_id" class="form-select"{% if css_style %} style="{{ css_style }}"{% endif %} onchange="this.form.submit()">
+      {% if include_all %}<option value="">All Projects</option>{% endif %}
+      {% for p in projects %}
+        <option value="{{ p.id }}" {% if selected_id == p.id %}selected{% endif %}>{% if code_prefix %}{{ p.code }} &mdash; {% endif %}{{ p.name }}</option>
+      {% endfor %}
+    </select>
+  </form>
+{%- endmacro %}
+
+{% macro project_option_list(projects, selected_id, code_prefix=true) -%}
+  {% for p in projects %}
+    <option value="{{ p.id }}" {% if selected_id == p.id %}selected{% endif %}>{% if code_prefix %}{{ p.code }} &mdash; {% endif %}{{ p.name }}</option>
+  {% endfor %}
+{%- endmacro %}
+
+{% macro cycle_warning_box(heading, cycles, action_href=None, action_label='Inspect & Break Loop') -%}
+  <div class="cycle-banner">
+    <strong>{{ heading }}</strong>
+    {% for cyc in cycles %}
+      <div class="mono" style="margin-top:4px;">{{ cyc.description }}</div>
+    {% endfor %}
+    {% if action_href %}
+      <div style="margin-top:8px;">
+        <a href="{{ action_href }}" class="btn btn-danger btn-sm">{{ action_label }}</a>
+      </div>
+    {% endif %}
+  </div>
+{%- endmacro %}
+
+{% macro task_status_select(task, statuses, reload_on_change=false) -%}
+  <select class="status-select-inline js-task-status-select" data-task-id="{{ task.id }}"{% if reload_on_change %} data-reload-on-change="true"{% endif %}>
+    {% for s in statuses %}
+      <option value="{{ s }}" {% if task.status == s %}selected{% endif %}>{{ status_label(s) }}</option>
+    {% endfor %}
+  </select>
+{%- endmacro %}
+
+{% macro priority_badge(priority) -%}
+  <span class="badge badge-{% if priority == 'critical' %}critical{% elif priority == 'high' %}high{% elif priority == 'medium' %}medium{% else %}neutral{% endif %}">{{ priority_label(priority) }}</span>
+{%- endmacro %}
+
+{% macro impact_slip_cell(d, suffix='d slip') -%}
+  {% if d.buffer_absorbed %}
+    <span class="badge badge-low">Absorbed by buffer</span>
+  {% else %}
+    <span class="badge badge-critical">+{{ d.slip_days }}{{ suffix }}</span>
+  {% endif %}
+{%- endmacro %}
