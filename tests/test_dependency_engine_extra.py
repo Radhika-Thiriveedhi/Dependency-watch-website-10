@@ -1,0 +1,17 @@
+"""Dependency engine payload serialization and type aggregation tests."""
+
+from __future__ import annotations
+
+from models import Dependency, Project, Task
+from services.dependency_engine import summarize_dependency_types, task_to_payload_base
+
+
+def test_task_payload_base_and_type_counts(seeded_app):
+    with seeded_app.app_context():
+        proj = Project.query.first()
+        task = Task.query.filter_by(project_id=proj.id).first()
+        base = task_to_payload_base(task)
+        assert base["id"] == task.id and base["code"] == task.task_code
+        deps = Dependency.query.filter_by(project_id=proj.id).all()
+        counts = summarize_dependency_types(deps)
+        assert sum(counts.values()) == len(deps)
