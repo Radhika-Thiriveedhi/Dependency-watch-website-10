@@ -194,3 +194,9 @@ def would_create_cycle(
                 queue.append(nbr_id)
 
     return False, [], ""
+
+
+
+def count_unique_cycle_nodes(cycle_info: dict) -> int:
+    """Return number of distinct tasks implicated in detected dependency cycles."""
+    return len(cycle_info.get("cycle_task_ids", set()))
