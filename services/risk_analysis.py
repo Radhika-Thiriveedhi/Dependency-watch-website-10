@@ -449,3 +449,13 @@ def classify_health_grade(health_score: int | float) -> str:
     if score >= 45:
         return "D"
     return "F"
+
+
+
+def summarize_bottleneck_exposure(bottlenecks: list[dict]) -> dict:
+    """Summarize total bottleneck tasks and max downstream dependents reached."""
+    if not bottlenecks:
+        return {"bottleneck_count": 0, "max_downstream": 0, "critical_bottlenecks": 0}
+    max_ds = max(int(b.get("downstream_count", b.get("fan_out", 0))) for b in bottlenecks)
+    crit = sum(1 for b in bottlenecks if b.get("priority") == "critical" or b.get("is_critical"))
+    return {"bottleneck_count": len(bottlenecks), "max_downstream": max_ds, "critical_bottlenecks": crit}
