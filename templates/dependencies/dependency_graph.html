@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from '_macros.html' import cycle_warning_box, project_filter_select %}
 {% block title %}Dependency Graph — {{ project.name }}{% endblock %}
 {% block breadcrumb %}Dependencies / Network Graph{% endblock %}
 
@@ -9,24 +10,13 @@
     <p class="page-subtitle">Click any task node to highlight its downstream blast radius. Drag background to pan.</p>
   </div>
   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-    <form method="GET" action="{{ url_for('dependencies.dependency_graph') }}">
-      <select name="project_id" class="form-select" onchange="this.form.submit()">
-        {% for p in projects %}
-          <option value="{{ p.id }}" {% if p.id == project.id %}selected{% endif %}>{{ p.code }} — {{ p.name }}</option>
-        {% endfor %}
-      </select>
-    </form>
+    {{ project_filter_select(projects, project.id, url_for('dependencies.dependency_graph'), code_prefix=true) }}
     <a href="{{ url_for('dependencies.add_dependency', project_id=project.id) }}" class="btn btn-primary btn-sm">+ Link Tasks</a>
   </div>
 </div>
 
 {% if analysis.cycles.has_cycle %}
-<div class="cycle-banner">
-  <strong>Circular Dependency Detected:</strong>
-  {% for cyc in analysis.cycles.cycles %}
-    <div class="mono" style="margin-top:4px;">{{ cyc.description }}</div>
-  {% endfor %}
-</div>
+  {{ cycle_warning_box('Circular Dependency Detected:', analysis.cycles.cycles) }}
 {% endif %}
 
 <div class="graph-layout">
