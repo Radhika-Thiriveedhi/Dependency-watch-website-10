@@ -23,3 +23,4 @@ pytest -v
 - Covered `test/rbac-manager-projects-access` in `tests/test_rbac_and_ownership.py`.
 - Covered `test/schedule-float-empty-cpm` in `tests/test_schedule_and_cpm.py`.
 - Covered `test/portfolio-ranking-cap` in `tests/test_portfolio_ranking.py`.
+- Covered `test/dep-engine-empty-summary` in `tests/test_dependency_engine_extra.py`.
