@@ -29,6 +29,11 @@ def role_required(*allowed_roles: str) -> Callable:
     return decorator
 
 
+def admin_required(view_fn: Callable) -> Callable:
+    """Restrict access strictly to platform administrator role."""
+    return role_required("admin")(view_fn)
+
+
 def manager_required(view_fn: Callable) -> Callable:
     """Allow project managers and administrators to modify project plans."""
     return role_required("admin", "manager")(view_fn)
