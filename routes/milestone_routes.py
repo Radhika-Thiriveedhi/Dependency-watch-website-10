@@ -147,3 +147,12 @@ def api_list_milestones():
         q = q.filter_by(project_id=project_id)
     rows = q.order_by(Milestone.target_date.asc(), Milestone.id.asc()).all()
     return jsonify({"count": len(rows), "milestones": [m.to_dict() for m in rows]})
+
+
+
+@milestone_bp.route("/api/milestones/<int:milestone_id>")
+@login_required
+def api_milestone_detail(milestone_id: int):
+    """Return single milestone payload."""
+    milestone = db.get_or_404(Milestone, milestone_id)
+    return jsonify(milestone.to_dict())
