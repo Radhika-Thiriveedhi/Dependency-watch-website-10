@@ -31,7 +31,7 @@ def run_smoke_verification() -> dict[str, int]:
         assert client.get("/health").status_code == 200
         db.session.remove()
         db.drop_all()
-            assert counts["tasks"] >= 6
+        assert counts["tasks"] >= 6
         return counts
 
 
