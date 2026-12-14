@@ -46,3 +46,9 @@ def test_anonymous_report_download_redirects_to_login(seeded_client):
     resp = seeded_client.get("/reports/download/1/csv", follow_redirects=False)
     assert resp.status_code == 302
     assert "/login" in resp.headers["Location"]
+
+
+def test_build_export_filename_slugifies_code():
+    from services.report_service import build_export_filename
+
+    assert build_export_filename('My Project!', 7, 'audit.pdf') == 'dependencywatch_my-project_7_audit.pdf'
