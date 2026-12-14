@@ -46,6 +46,16 @@
   window.DW.escapeHtml = escapeHtml;
 
   document.addEventListener("DOMContentLoaded", () => {
+    // Prevent accidental double form submission on POST buttons
+    document.querySelectorAll('form[method="POST"], form[method="post"]').forEach((form) => {
+      form.addEventListener("submit", (e) => {
+        if (e.defaultPrevented || form.dataset.submitting === "1") {
+          if (form.dataset.submitting === "1") e.preventDefault();
+          return;
+        }
+        form.dataset.submitting = "1";
+      });
+    });
     // Mobile sidebar drawer toggle
     const menuBtn = document.getElementById("mobile-menu-toggle");
     const sidebar = document.getElementById("workspace-sidebar");
