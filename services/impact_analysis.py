@@ -230,3 +230,19 @@ def analyze_task_impact_by_id(task_id: int, delay_days: int | None = None) -> di
         delay_days=delay_days,
         project=project,
     )
+
+
+
+def count_threatened_milestones(impact_report: dict) -> int:
+    """Return count of project milestones whose target date is breached by simulated delay."""
+    return int(impact_report.get("affected_milestones_count", len(impact_report.get("affected_milestones", []))))
+
+
+def extract_high_slip_tasks(impact_report: dict, min_slip_days: int = 2) -> list[dict]:
+    """Filter downstream affected tasks experiencing at least min_slip_days unabsorbed slip."""
+    threshold = max(1, int(min_slip_days))
+    return [
+        item
+        for item in impact_report.get("downstream_tasks", [])
+        if not item.get("buffer_absorbed") and int(item.get("slip_days", 0)) >= threshold
+    ]
