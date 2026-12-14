@@ -36,3 +36,11 @@ def test_core_workspace_pages_render_without_500(seeded_client, seeded_app):
     for url in urls:
         res = seeded_client.get(url)
         assert res.status_code == 200, f"Unexpected {res.status_code} on {url}"
+
+
+
+def test_error_handlers_render_custom_templates(seeded_client):
+    login_as(seeded_client, "maya.lin@dependencywatch.local")
+    r404 = seeded_client.get("/projects/999999")
+    assert r404.status_code == 404
+    assert b"404" in r404.data
