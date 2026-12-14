@@ -8,6 +8,7 @@ from models.dependency import Dependency
 from models.project import Project
 from models.task import Task
 from services.critical_path import compute_critical_path
+from services.dependency_engine import task_to_payload_base
 
 
 def analyze_project_schedule(
@@ -135,23 +136,16 @@ def analyze_project_schedule(
             if task.due_date
             else None
         )
-        timeline_items.append(
+        item = task_to_payload_base(task)
+        item.update(
             {
-                "id": task.id,
-                "code": task.task_code,
-                "title": task.title,
-                "status": task.status,
-                "priority": task.priority,
-                "start_date": task.start_date.isoformat() if task.start_date else None,
-                "due_date": task.due_date.isoformat() if task.due_date else None,
                 "projected_end": proj_end.isoformat() if proj_end else None,
-                "duration": task.duration,
                 "delay_days": delay,
                 "is_critical": metrics.get("is_critical", False),
                 "total_float": metrics.get("total_float", 0),
-                "assignee": task.assignee.name if task.assignee else "Unassigned",
             }
         )
+        timeline_items.append(item)
 
     return {
         "planned_deadline": project.deadline.isoformat() if project.deadline else None,
