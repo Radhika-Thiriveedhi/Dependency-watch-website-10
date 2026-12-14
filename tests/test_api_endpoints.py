@@ -59,3 +59,15 @@ def test_dependency_summary_api_returns_link_type_counts(seeded_client, seeded_a
     assert res.status_code == 200
     body = res.get_json()
     assert "by_type" in body and "FS" in body["by_type"]
+
+
+
+def test_api_task_detail_endpoint_and_404(seeded_client, seeded_app):
+    from models import Task
+
+    login_as(seeded_client, "maya.lin@dependencywatch.local")
+    with seeded_app.app_context():
+        tid = Task.query.first().id
+    ok = seeded_client.get(f"/api/tasks/{tid}")
+    assert ok.status_code == 200 and ok.get_json()["id"] == tid
+    assert seeded_client.get("/api/tasks/999999").status_code == 404
