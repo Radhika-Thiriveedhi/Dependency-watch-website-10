@@ -183,3 +183,10 @@ def validate_lag_window(lag_days: int) -> bool:
     except (TypeError, ValueError):
         return False
     return -30 <= num <= 180
+
+
+
+def is_valid_project_code(code: str | None) -> bool:
+    """Verify project codes contain 2 to 12 uppercase alphanumeric characters."""
+    clean = (code or "").strip()
+    return bool(re.match(r"^[A-Z0-9]{2,12}$", clean))
