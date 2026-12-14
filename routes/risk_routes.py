@@ -245,3 +245,30 @@ def api_portfolio_ranking():
             }
         )
     return jsonify({"projects": rank_top_risk_projects(summaries, limit=limit)})
+
+
+
+@risk_bp.route("/api/bottlenecks")
+@login_required
+def api_portfolio_bottlenecks():
+    """Return high fan-out bottleneck tasks detected across projects."""
+    from services.risk_analysis import summarize_bottleneck_exposure
+
+    project_id = safe_int(request.args.get("project_id"))
+    projs = [db.get_or_404(Project, project_id)] if project_id else Project.query.all()
+    items = []
+    for p in projs:
+        a = run_project_risk_analysis(p.id, persist=False, sync_blocks=False)
+        for bn in a.get("bottlenecks", []):
+            task_obj = bn.get("task")
+            items.append(
+                {
+                    "project_id": p.id,
+                    "project_code": p.code,
+                    "task_id": task_obj.id if task_obj else None,
+                    "task_title": task_obj.title if task_obj else None,
+                    "downstream_count": bn.get("downstream_count", bn.get("fan_out", 0)),
+                }
+            )
+    summary = summarize_bottleneck_exposure(items)
+    return jsonify({"summary": summary, "bottlenecks": items})

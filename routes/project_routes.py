@@ -254,3 +254,21 @@ def api_project_timeline_summary(project_id: int):
             "float_buffers": summarize_project_float_buffers(sched["critical_path"]),
         }
     )
+
+
+
+@project_bp.route("/api/critical-path/<int:project_id>")
+@login_required
+def api_project_critical_path(project_id: int):
+    """Return computed critical path tasks and duration days for project_id."""
+    project = db.get_or_404(Project, project_id)
+    analysis = run_project_risk_analysis(project.id, persist=False, sync_blocks=False)
+    cp = analysis["critical_path"]
+    return jsonify(
+        {
+            "project_id": project.id,
+            "project_code": project.code,
+            "project_duration_days": cp.get("project_duration_days", 0),
+            "critical_path": cp.get("critical_path", []),
+        }
+    )
