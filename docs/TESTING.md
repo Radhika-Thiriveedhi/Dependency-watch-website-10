@@ -19,3 +19,4 @@ pytest -v
 - Covered `test/e2e-project-edit-persistence` in `tests/test_e2e_lifecycle.py`.
 - Covered `test/impact-delay-nonnegative-clamp` in `tests/test_impact_extensions.py`.
 - Covered `test/config-hardened-csrf-check` in `tests/test_config_audit.py`.
+- Covered `test/templates-macro-isolation` in `tests/test_templates_render.py`.
