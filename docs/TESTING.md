@@ -11,3 +11,4 @@ pytest -v
 - Covered `test/security-headers-and-post-logout` in `tests/test_security_hardening.py`.
 - Covered `test/validators-email-and-dates` in `tests/test_validators_boundaries.py`.
 - Covered `test/helpers-safe-int-edges` in `tests/test_helpers_extended.py`.
+- Covered `test/task-status-transition-validation` in `tests/test_tasks.py`.
