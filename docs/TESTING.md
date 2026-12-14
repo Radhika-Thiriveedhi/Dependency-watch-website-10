@@ -14,3 +14,4 @@ pytest -v
 - Covered `test/task-status-transition-validation` in `tests/test_tasks.py`.
 - Covered `test/dependency-cycle-precheck-validation` in `tests/test_dependencies.py`.
 - Covered `test/portfolio-api-empty-filter` in `tests/test_api_endpoints.py`.
+- Covered `test/notifications-summary-structure` in `tests/test_milestones_and_notifications.py`.
