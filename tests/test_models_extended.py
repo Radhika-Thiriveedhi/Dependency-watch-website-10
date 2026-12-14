@@ -34,3 +34,11 @@ def test_task_milestone_and_risk_properties(seeded_app):
         if rk:
             assert isinstance(rk.is_critical_severity, bool)
             assert "impact_score" in rk.to_dict()
+
+
+def test_completed_task_is_never_overdue():
+    from datetime import date, timedelta
+    from models import Task
+
+    t = Task(project_id=1, title='Done', start_date=date.today() - timedelta(days=5), due_date=date.today() - timedelta(days=2), status='completed')
+    assert t.is_overdue is False and t.days_overdue == 0
