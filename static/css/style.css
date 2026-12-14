@@ -772,3 +772,31 @@ p {
   background: var(--pine-600);
   border-radius: 999px;
 }
+
+
+/* Keyboard Accessibility & Print Media Rules */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--pine-600);
+  outline-offset: 2px;
+}
+
+@media print {
+  .sidebar,
+  .topbar,
+  .no-print,
+  .btn,
+  .filter-bar {
+    display: none !important;
+  }
+  .main-area {
+    margin: 0 !important;
+  }
+  .card {
+    box-shadow: none !important;
+    border-color: #cccccc !important;
+  }
+}
