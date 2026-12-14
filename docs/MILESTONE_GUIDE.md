@@ -8,3 +8,4 @@ DependencyWatch evaluates milestone gates against live upstream task completion 
 
 ## Thresholds
 - Tasks past their `due_date` without `status == "completed"` surface immediately in the overdue radar.
+- Results are bounded via `limit` up to 50 items per request.
