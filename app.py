@@ -510,5 +510,16 @@ def seed_demo_workspace() -> None:
 
 app = create_app()
 
+def summarize_workspace_counts() -> dict[str, int]:
+    """Return row counts across core DependencyWatch database tables."""
+    return {
+        "users": User.query.count(),
+        "projects": Project.query.count(),
+        "tasks": Task.query.count(),
+        "dependencies": Dependency.query.count(),
+        "milestones": Milestone.query.count(),
+    }
+
+
 if __name__ == "__main__":
     app.run(debug=True, host="127.0.0.1", port=5000)
