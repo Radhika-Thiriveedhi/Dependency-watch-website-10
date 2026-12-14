@@ -37,3 +37,37 @@ def test_redirect_url_validation(candidate, expected):
 )
 def test_csv_formula_neutralization(raw, expected):
     assert sanitize_csv_cell(raw) == expected
+
+
+
+def test_login_blocks_scheme_relative_next_redirect(seeded_client):
+    resp = seeded_client.post(
+        "/login?next=//evil.example/steal",
+        data={"email": "maya.lin@dependencywatch.local", "password": "DemoPass123!"},
+        follow_redirects=False,
+    )
+    assert resp.status_code == 302
+    assert "evil.example" not in resp.headers["Location"]
+    assert "/dashboard" in resp.headers["Location"]
+
+
+def test_pdf_export_escapes_xml_special_characters(seeded_client, seeded_app):
+    from datetime import date, timedelta
+    from extensions import db
+    from models import Project, User
+    from services.report_service import export_project_pdf
+
+    with seeded_app.app_context():
+        owner = User.query.first()
+        proj = Project(
+            name="R&D <Platform> Upgrade",
+            code="RDX",
+            start_date=date.today(),
+            deadline=date.today() + timedelta(days=10),
+            owner_id=owner.id,
+        )
+        db.session.add(proj)
+        db.session.commit()
+        pdf_path = export_project_pdf(proj.id)
+        assert pdf_path is not None and pdf_path.exists()
+        assert pdf_path.read_bytes().startswith(b"%PDF")
