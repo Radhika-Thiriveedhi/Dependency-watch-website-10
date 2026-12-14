@@ -22,3 +22,4 @@ pytest -v
 - Covered `test/templates-macro-isolation` in `tests/test_templates_render.py`.
 - Covered `test/rbac-manager-projects-access` in `tests/test_rbac_and_ownership.py`.
 - Covered `test/schedule-float-empty-cpm` in `tests/test_schedule_and_cpm.py`.
+- Covered `test/portfolio-ranking-cap` in `tests/test_portfolio_ranking.py`.
