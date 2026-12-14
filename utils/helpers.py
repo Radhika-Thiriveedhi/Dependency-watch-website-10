@@ -80,3 +80,10 @@ def truncate_text(text: str | None, max_len: int = 80) -> str:
     if max_len < 4 or len(clean) <= max_len:
         return clean
     return clean[: max_len - 3].rstrip() + "..."
+
+
+
+def slugify_identifier(value: str | None, fallback: str = "item") -> str:
+    """Normalize text into URL/filename-safe lowercase kebab-case identifiers."""
+    cleaned = re.sub(r"[^a-z0-9]+", "-", (value or "").strip().lower()).strip("-")
+    return cleaned or fallback
