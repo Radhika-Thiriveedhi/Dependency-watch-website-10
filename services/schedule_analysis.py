@@ -159,3 +159,13 @@ def analyze_project_schedule(
         "critical_path": cpm,
         "timeline_items": timeline_items,
     }
+
+
+
+def summarize_project_float_buffers(cpm_result: dict) -> dict:
+    """Partition tasks into zero-float critical items vs buffered tasks."""
+    metrics = cpm_result.get("task_metrics", {})
+    critical = sum(1 for m in metrics.values() if m.get("is_critical"))
+    buffered = max(0, len(metrics) - critical)
+    max_float = max((int(m.get("total_float", 0)) for m in metrics.values()), default=0)
+    return {"critical_count": critical, "buffered_count": buffered, "max_float_days": max_float}
