@@ -309,3 +309,27 @@ def summarize_dependency_types(dependencies: list[Dependency]) -> dict[str, int]
         key = (dep.dependency_type or "FS").upper()
         counts[key] = counts.get(key, 0) + 1
     return counts
+
+
+
+def compute_graph_coupling_metrics(tasks: list[Task], dependencies: list[Dependency]) -> dict:
+    """Calculate edge density and isolated-task counts for a project DAG."""
+    node_count = len(tasks)
+    if node_count == 0:
+        return {"nodes": 0, "edges": 0, "density_pct": 0.0, "isolated_tasks": 0}
+    connected_ids: set[int] = set()
+    valid_edges = 0
+    task_ids = {t.id for t in tasks}
+    for dep in dependencies:
+        if dep.predecessor_task_id in task_ids and dep.successor_task_id in task_ids:
+            valid_edges += 1
+            connected_ids.add(dep.predecessor_task_id)
+            connected_ids.add(dep.successor_task_id)
+    max_possible = node_count * (node_count - 1) if node_count > 1 else 1
+    density = round((valid_edges / max_possible) * 100.0, 2) if node_count > 1 else 0.0
+    return {
+        "nodes": node_count,
+        "edges": valid_edges,
+        "density_pct": density,
+        "isolated_tasks": len(task_ids - connected_ids),
+    }
