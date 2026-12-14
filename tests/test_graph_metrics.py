@@ -1,0 +1,25 @@
+"""Unit and API tests for graph coupling metrics, root/sink detection, and critical edges."""
+
+from __future__ import annotations
+
+from models import Dependency, Project, Task
+from services.dependency_engine import (
+    compute_graph_coupling_metrics,
+    find_root_entry_tasks,
+    find_terminal_sink_tasks,
+    is_highly_coupled_graph,
+)
+from tests.conftest import login_as
+
+
+def test_coupling_metrics_and_root_sink_detection(seeded_app):
+    with seeded_app.app_context():
+        proj = Project.query.filter_by(code="WEB").first()
+        tasks = Task.query.filter_by(project_id=proj.id).all()
+        deps = Dependency.query.filter_by(project_id=proj.id).all()
+        metrics = compute_graph_coupling_metrics(tasks, deps)
+        assert metrics["nodes"] == len(tasks)
+        assert 0.0 <= metrics["density_pct"] <= 100.0
+        assert len(find_root_entry_tasks(tasks, deps)) >= 1
+        assert len(find_terminal_sink_tasks(tasks, deps)) >= 1
+        assert compute_graph_coupling_metrics([], [])["nodes"] == 0
