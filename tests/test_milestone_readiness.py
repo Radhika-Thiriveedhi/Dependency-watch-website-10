@@ -47,3 +47,11 @@ def test_readiness_and_overdue_radar_json_apis(seeded_client, seeded_app):
     r_ov = seeded_client.get("/api/tasks/overdue-radar?limit=4")
     assert r_ov.status_code == 200
     assert len(r_ov.get_json()["tasks"]) <= 4
+
+
+
+def test_format_duration_badge_cases():
+    assert format_duration_badge(1) == "1 day"
+    assert format_duration_badge(0) == "0 days"
+    assert format_duration_badge(-3) == "0 days"
+    assert format_duration_badge(12) == "12 days"
