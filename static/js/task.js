@@ -10,6 +10,7 @@
       selectEl.addEventListener("change", async () => {
         const taskId = selectEl.getAttribute("data-task-id");
         const nextStatus = selectEl.value;
+        selectEl.disabled = true;
         const prevStatus = selectEl.dataset.prevValue;
 
         try {
@@ -45,6 +46,8 @@
         } catch (err) {
           selectEl.value = prevStatus;
           window.DW.showToast("Network error updating task status.", "danger");
+        } finally {
+          selectEl.disabled = false;
         }
       });
     });
