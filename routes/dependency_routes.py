@@ -289,3 +289,30 @@ def api_dependency_detail(dep_id: int):
     payload = dep.to_dict()
     payload["is_blocking"] = is_dependency_blocking(dep.predecessor_task, dep.dependency_type)
     return jsonify(payload)
+
+
+
+@dependency_bp.route("/api/projects/<int:project_id>/graph-metrics")
+@login_required
+def api_project_graph_metrics(project_id: int):
+    """Expose coupling density, root count, and terminal sink count over JSON."""
+    from services.dependency_engine import (
+        compute_graph_coupling_metrics,
+        find_root_entry_tasks,
+        find_terminal_sink_tasks,
+        is_highly_coupled_graph,
+    )
+
+    project = db.get_or_404(Project, project_id)
+    tasks = Task.query.filter_by(project_id=project.id).all()
+    deps = Dependency.query.filter_by(project_id=project.id).all()
+    metrics = compute_graph_coupling_metrics(tasks, deps)
+    metrics.update(
+        {
+            "project_id": project.id,
+            "is_highly_coupled": is_highly_coupled_graph(metrics),
+            "root_count": len(find_root_entry_tasks(tasks, deps)),
+            "sink_count": len(find_terminal_sink_tasks(tasks, deps)),
+        }
+    )
+    return jsonify(metrics)
