@@ -18,3 +18,4 @@ pytest -v
 - Covered `test/models-overdue-logic` in `tests/test_models_extended.py`.
 - Covered `test/e2e-project-edit-persistence` in `tests/test_e2e_lifecycle.py`.
 - Covered `test/impact-delay-nonnegative-clamp` in `tests/test_impact_extensions.py`.
+- Covered `test/config-hardened-csrf-check` in `tests/test_config_audit.py`.
