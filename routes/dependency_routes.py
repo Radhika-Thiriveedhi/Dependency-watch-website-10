@@ -278,3 +278,14 @@ def api_project_dependency_summary(project_id: int):
             "has_cycle": cycles["has_cycle"],
         }
     )
+
+
+
+@dependency_bp.route("/api/dependencies/<int:dep_id>")
+@login_required
+def api_dependency_detail(dep_id: int):
+    """Return single dependency record with live blocking status."""
+    dep = db.get_or_404(Dependency, dep_id)
+    payload = dep.to_dict()
+    payload["is_blocking"] = is_dependency_blocking(dep.predecessor_task, dep.dependency_type)
+    return jsonify(payload)
