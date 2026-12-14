@@ -71,3 +71,30 @@ def test_pdf_export_escapes_xml_special_characters(seeded_client, seeded_app):
         pdf_path = export_project_pdf(proj.id)
         assert pdf_path is not None and pdf_path.exists()
         assert pdf_path.read_bytes().startswith(b"%PDF")
+
+
+
+def test_csv_download_neutralizes_injected_task_formula_prefix(seeded_client, seeded_app):
+    from datetime import date, timedelta
+    from extensions import db
+    from models import Project, Task
+
+    with seeded_app.app_context():
+        proj = Project.query.first()
+        evil = Task(
+            project_id=proj.id,
+            title="=cmd|' /C calc'!A0",
+            start_date=date.today(),
+            due_date=date.today() + timedelta(days=2),
+            duration=2,
+        )
+        db.session.add(evil)
+        db.session.commit()
+        pid = proj.id
+
+    from tests.conftest import login_as
+
+    login_as(seeded_client, "maya.lin@dependencywatch.local")
+    csv_resp = seeded_client.get(f"/reports/download/{pid}/csv")
+    assert csv_resp.status_code == 200
+    assert b"'=cmd|" in csv_resp.data
