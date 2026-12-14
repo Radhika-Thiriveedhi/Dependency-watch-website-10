@@ -199,3 +199,25 @@ def api_impact_analysis(task_id: int):
             ],
         }
     )
+
+
+
+@risk_bp.route("/api/risks/project/<int:project_id>")
+@login_required
+def api_project_risks(project_id: int):
+    """Return full risk analysis summary, bottlenecks, and cycles for project_id."""
+    project = db.get_or_404(Project, project_id)
+    analysis = run_project_risk_analysis(project.id, persist=False, sync_blocks=False)
+    return jsonify(
+        {
+            "project_id": project.id,
+            "project_code": project.code,
+            "health_score": analysis["health_score"],
+            "overall_risk_level": analysis["overall_risk_level"],
+            "risk_count": analysis["risk_count"],
+            "critical_count": analysis["critical_count"],
+            "high_count": analysis["high_count"],
+            "has_cycle": analysis["cycles"]["has_cycle"],
+            "risks": analysis["risks"],
+        }
+    )
