@@ -235,3 +235,24 @@ def api_project_summary(project_id: int):
             "deadline_slip_days": analysis["schedule"]["deadline_slip_days"],
         }
     )
+
+
+
+@project_bp.route("/api/projects/<int:project_id>/timeline-summary")
+@login_required
+def api_project_timeline_summary(project_id: int):
+    """Return project critical vs buffered task float distribution as JSON."""
+    project = db.get_or_404(Project, project_id)
+    tasks = Task.query.filter_by(project_id=project.id).all()
+    deps = Dependency.query.filter_by(project_id=project.id).all()
+    sched = analyze_project_schedule(project, tasks, deps)
+    from services.schedule_analysis import summarize_project_float_buffers
+
+    return jsonify(
+        {
+            "project_id": project.id,
+            "forecast_completion_date": sched["forecast_completion_date"],
+            "deadline_slip_days": sched["deadline_slip_days"],
+            "float_buffers": summarize_project_float_buffers(sched["critical_path"]),
+        }
+    )
