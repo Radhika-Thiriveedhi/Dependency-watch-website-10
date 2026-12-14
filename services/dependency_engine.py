@@ -10,6 +10,21 @@ from models.task import Task
 from services.cycle_detection import detect_cycles, would_create_cycle
 
 
+def task_to_payload_base(task: Task) -> dict:
+    """Return canonical task metadata dict shared by graph nodes and timeline bars."""
+    return {
+        "id": task.id,
+        "code": task.task_code,
+        "title": task.title,
+        "status": task.status,
+        "priority": task.priority,
+        "duration": task.duration,
+        "start_date": task.start_date.isoformat() if task.start_date else None,
+        "due_date": task.due_date.isoformat() if task.due_date else None,
+        "assignee": task.assignee.name if task.assignee else "Unassigned",
+    }
+
+
 def is_dependency_blocking(predecessor: Task, dependency_type: str = "FS") -> bool:
     """
     Evaluate whether an upstream predecessor currently blocks its successor.
@@ -243,17 +258,9 @@ def build_dependency_graph(
     nodes = []
     for task in tasks:
         risk_meta = task_risk_map.get(task.id, {})
-        nodes.append(
+        base_node = task_to_payload_base(task)
+        base_node.update(
             {
-                "id": task.id,
-                "code": task.task_code,
-                "title": task.title,
-                "status": task.status,
-                "priority": task.priority,
-                "duration": task.duration,
-                "start_date": task.start_date.isoformat() if task.start_date else None,
-                "due_date": task.due_date.isoformat() if task.due_date else None,
-                "assignee": task.assignee.name if task.assignee else "Unassigned",
                 "is_critical": task.id in critical_ids,
                 "in_cycle": task.id in cycle_task_ids,
                 "is_overdue": task.is_overdue,
@@ -264,6 +271,7 @@ def build_dependency_graph(
                 "risk_level": risk_meta.get("level", "low"),
             }
         )
+        nodes.append(base_node)
 
     edges = []
     for dep in dependencies:
