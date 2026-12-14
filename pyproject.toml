@@ -1,0 +1,9 @@
+[project]
+name = "dependencywatch"
+version = "1.2.0"
+description = "Project dependency mapping, cycle detection, critical path, and risk radar web platform"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

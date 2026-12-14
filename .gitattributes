@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.py text diff=python
+*.html text
+*.css text
+*.js text
+*.png binary
