@@ -13,7 +13,7 @@
         const data = await resp.json();
         renderTimeline(data);
       } catch (_err) {
-        mount.innerHTML = `<p class="text-terracotta">Unable to load project schedule timeline.</p>`;
+        const p = document.createElement("p"); p.className = "text-terracotta"; p.textContent = "Unable to load project schedule timeline."; mount.replaceChildren(p);
       }
     }
 
@@ -30,7 +30,7 @@
     function renderTimeline(data) {
       const items = data.timeline_items || [];
       if (!items.length) {
-        mount.innerHTML = `<div class="empty-state"><p class="text-muted">Add tasks to render the project schedule timeline.</p></div>`;
+        const wrap = document.createElement("div"); wrap.className = "empty-state"; const msg = document.createElement("p"); msg.className = "text-muted"; msg.textContent = "Add tasks to render the project schedule timeline."; wrap.appendChild(msg); mount.replaceChildren(wrap);
         return;
       }
 

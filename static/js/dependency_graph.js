@@ -24,6 +24,16 @@
       waiting: { fill: "#F3F0E8", stroke: "#75726A", badge: "#75726A" },
     };
 
+    function renderSvgMessage(msg, fillColor, fontSize) {
+      const textEl = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      textEl.setAttribute("x", "40");
+      textEl.setAttribute("y", "65");
+      textEl.setAttribute("fill", fillColor);
+      textEl.setAttribute("font-size", String(fontSize));
+      textEl.textContent = msg;
+      svg.replaceChildren(textEl);
+    }
+
     function applyViewBox() {
       svg.setAttribute("viewBox", `${viewBox.x} ${viewBox.y} ${viewBox.w} ${viewBox.h}`);
     }
@@ -34,7 +44,7 @@
         graphPayload = await resp.json();
         renderGraph();
       } catch (err) {
-        svg.innerHTML = `<text x="40" y="60" fill="#9E2A2B" font-size="14">Failed to load dependency graph.</text>`;
+        renderSvgMessage("Failed to load dependency graph.", "#9E2A2B", 14);
       }
     }
 
@@ -62,7 +72,7 @@
       const edges = graphPayload.edges || [];
 
       if (nodes.length === 0) {
-        svg.innerHTML = `<text x="40" y="70" fill="#75726A" font-size="15">No tasks in this project yet. Add tasks and link dependencies to render the network.</text>`;
+        renderSvgMessage("No tasks in this project yet. Add tasks and link dependencies to render the network.", "#75726A", 15);
         return;
       }
 
